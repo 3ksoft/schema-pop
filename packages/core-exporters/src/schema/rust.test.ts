@@ -15,17 +15,17 @@ function analyze(s: any, version: string) {
 
 describe("rust exporter — generateMigration", () => {
 	test("identical plans → no migration emitted", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u32" } }), "v2");
 		const out = rust({ dest: "out.rs" }).generateMigration!(v1, v2);
 		expect(out).toBe("");
 	});
 
 	test("ArkType default → emits literal in From impl", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				B: { x: "u32", firmware: "u16 = 7" },
 			}),
 			"v2",
@@ -38,13 +38,10 @@ describe("rust exporter — generateMigration", () => {
 	});
 
 	test("Renamed field → reads old name", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migrations.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -55,15 +52,15 @@ describe("rust exporter — generateMigration", () => {
 	});
 
 	test("Widening primitive → emits cast", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u8" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u8" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const out = rust({ dest: "out.rs" }).generateMigration!(v1, v2);
 		expect(out).toContain("x: v1.x as u16,");
 	});
 
 	test("Narrowing → comment hint, NO impl emitted", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const out = rust({ dest: "out.rs" }).generateMigration!(v1, v2);
 		expect(out).toContain("// schema-pop: write");
 		expect(out).toContain("impl From<v1::B> for v2::B");
@@ -73,9 +70,9 @@ describe("rust exporter — generateMigration", () => {
 	});
 
 	test("New field without default → Default::default()", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", flag: "bool" } }),
+			scope({ ...binary, B: { x: "u32", flag: "bool" } }),
 			"v2",
 		);
 		const out = rust({ dest: "out.rs" }).generateMigration!(v1, v2);
@@ -87,7 +84,7 @@ describe("rust exporter — enum emission", () => {
 	test("plain enum emits #[repr(uN)] enum (not type alias + consts)", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				MacroLoopMode: "'HoldToLoop' | 'Loop' | 'Once'",
 			}),
 			"v1",

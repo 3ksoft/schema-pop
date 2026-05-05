@@ -1,13 +1,12 @@
 export { binary } from "./binary";
-export { bitwise } from "./bitwise";
+export * from "./config";
+export { Describe } from "./core";
+export * from "./exporter";
+export * from "./layout";
 export { migrations } from "./migrations";
 export {
-	schemaPop,
 	getSchemaPopConfig,
 	SCHEMA_POP_CONFIG,
+	schemaPop,
 } from "./schema-pop";
 export type { SchemaPopConfig } from "./schema-pop";
-export { Describe } from "./core";
-export * from "./layout";
-export * from "./exporter";
-export * from "./config";

@@ -1,6 +1,7 @@
 {
 	"compilerOptions": {
 		"target": "esnext",
+		"lib": ["esnext"],
 		"module": "esnext",
 		"moduleResolution": "bundler",
 
@@ -65,5 +66,5 @@
 		"types": []
 	},
 	"include": ["src"],
-	"exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.bench.ts"]
+	"exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.bench.ts", "src/cli.ts"]
 }

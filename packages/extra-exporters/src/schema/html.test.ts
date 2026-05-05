@@ -25,10 +25,10 @@ function extractDiff(emitted: string): {
 
 describe("html exporter — renamed status", () => {
 	test("type-level Renamed → status 'renamed' with old name in note", () => {
-		const v1 = analyze(scope({ ...binary.import(), DeviceStatus: "u8" }), "v1");
+		const v1 = analyze(scope({ ...binary, DeviceStatus: "u8" }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				RuntimeStatus: "Renamed<u8, 'DeviceStatus'>",
 			}),
@@ -45,13 +45,10 @@ describe("html exporter — renamed status", () => {
 	});
 
 	test("field rename → status modified + 'renamed:' in note", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -71,12 +68,12 @@ describe("html exporter — renamed status", () => {
 
 	test("enum variant rename → 'renamed:' note", () => {
 		const v1 = analyze(
-			scope({ ...binary.import(), Status: "'Idle' | 'Active' | 'Suspended'" }),
+			scope({ ...binary, Status: "'Idle' | 'Active' | 'Suspended'" }),
 			"v1",
 		);
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				Status: "'Idle' | 'Active' | Renamed<'Sleep', 'Suspended'>",
 			}),

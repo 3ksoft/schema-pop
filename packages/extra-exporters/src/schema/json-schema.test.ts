@@ -17,7 +17,7 @@ describe("jsonSchema exporter", () => {
 	test("struct → object schema with required + integer ranges", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Battery: { voltage_mv: "u32", current: "i32" },
 			}),
 			"v1",
@@ -43,7 +43,7 @@ describe("jsonSchema exporter", () => {
 	test("plain enum → string + enum array", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Status: "'ok' | 'err' | 'busy'",
 			}),
 			"v1",
@@ -58,7 +58,7 @@ describe("jsonSchema exporter", () => {
 	test("optional fields drop out of `required`, references emit $ref", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Inner: { x: "u8" },
 				Outer: {
 					a: "Inner",
@@ -76,7 +76,7 @@ describe("jsonSchema exporter", () => {
 	});
 
 	test("idBase emits $id; pretty:false produces single-line JSON", () => {
-		const plan = analyze(scope({ ...binary.import(), Foo: { x: "u8" } }), "v1");
+		const plan = analyze(scope({ ...binary, Foo: { x: "u8" } }), "v1");
 		const out = jsonSchema({
 			dest: "x.json",
 			idBase: "https://example.com/schemas",
@@ -90,7 +90,7 @@ describe("jsonSchema exporter", () => {
 	test("includeExtensions: true forwards schema-pop meta as x-* keys", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Pin: { idx: "u8", value: "u32" },
 			}),
 			"v1",

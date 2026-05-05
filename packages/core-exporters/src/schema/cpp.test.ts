@@ -15,9 +15,9 @@ function analyze(s: any, version: string) {
 
 describe("cpp exporter — generateMigration", () => {
 	test("ArkType default → emits literal", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", firmware: "u16 = 7" } }),
+			scope({ ...binary, B: { x: "u32", firmware: "u16 = 7" } }),
 			"v2",
 		);
 		const out = cpp({ dest: "out.cpp" }).generateMigration!(v1, v2);
@@ -28,13 +28,10 @@ describe("cpp exporter — generateMigration", () => {
 	});
 
 	test("Renamed field → reads old name via src->", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migrations.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -46,8 +43,8 @@ describe("cpp exporter — generateMigration", () => {
 	});
 
 	test("Narrowing → declaration only, no body", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const out = cpp({ dest: "out.cpp" }).generateMigration!(v1, v2);
 		expect(out).toContain("// schema-pop: implement");
 		expect(out).toContain("void migrate_B_v1_to_v2");

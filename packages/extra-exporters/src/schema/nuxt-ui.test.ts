@@ -22,7 +22,7 @@ describe("nuxt-ui exporter — schemas.ts (arktype, standalone)", () => {
 	test("emits a self-contained scope — no runtime dep on schema-pop", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Sample: { tiny: "u8", word: "u32", signed: "i32", flag: "bool" },
 			}),
 			"v1",
@@ -55,10 +55,7 @@ describe("nuxt-ui exporter — schemas.ts (arktype, standalone)", () => {
 	});
 
 	test("only hoists primitives the schema actually references", () => {
-		const plan = analyze(
-			scope({ ...binary.import(), Tiny: { x: "u8" } }),
-			"v1",
-		);
+		const plan = analyze(scope({ ...binary, Tiny: { x: "u8" } }), "v1");
 		const schemas = asMap(nuxtUi().generate(plan))["schemas.ts"]!;
 		expect(schemas).toContain("u8:");
 		// Unused primitives stay out of the file.
@@ -70,7 +67,7 @@ describe("nuxt-ui exporter — schemas.ts (arktype, standalone)", () => {
 	test("renders enum reference as string union + USelectMenu in form", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Mode: "'idle' | 'active' | 'error'",
 				Device: { mode: "Mode", id: "u16" },
 			}),
@@ -92,7 +89,7 @@ describe("nuxt-ui exporter — schemas.ts (arktype, standalone)", () => {
 
 	test("optional encodes as `key?` in arktype object literal", () => {
 		const plan = analyze(
-			scope({ ...binary.import(), Cfg: { name: "string", age: "u8?" } }),
+			scope({ ...binary, Cfg: { name: "string", age: "u8?" } }),
 			"v1",
 		);
 		const out = asMap(nuxtUi().generate(plan));
@@ -107,7 +104,7 @@ describe("nuxt-ui exporter — schemas.ts (arktype, standalone)", () => {
 
 	test("string maxLength maps to arktype length constraint", () => {
 		const plan = analyze(
-			scope({ ...binary.import(), N: { name: "string <= 32" } }),
+			scope({ ...binary, N: { name: "string <= 32" } }),
 			"v1",
 		);
 		const out = asMap(nuxtUi().generate(plan));
@@ -119,7 +116,7 @@ describe("nuxt-ui exporter — file structure", () => {
 	test("emits one *Form.vue per struct + index.ts barrel", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				A: { x: "u8" },
 				B: { y: "u16" },
 			}),
@@ -137,7 +134,7 @@ describe("nuxt-ui exporter — file structure", () => {
 
 	test("SFC imports ${Name}Schema (arktype Type) and feeds it to UForm", () => {
 		const plan = analyze(
-			scope({ ...binary.import(), Profile: { name: "string", age: "u8" } }),
+			scope({ ...binary, Profile: { name: "string", age: "u8" } }),
 			"v1",
 		);
 		const out = asMap(nuxtUi().generate(plan));
@@ -151,7 +148,7 @@ describe("nuxt-ui exporter — file structure", () => {
 	test("struct reference emits child component import + nested form", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Inner: { v: "u8" },
 				Outer: { inner: "Inner", flag: "bool" },
 			}),
@@ -169,7 +166,7 @@ describe("nuxt-ui exporter — file structure", () => {
 	test("deprecated struct is skipped from form generation but kept in schemas", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Old: { x: "u8" },
 				New: { x: "u8" },
 			}),

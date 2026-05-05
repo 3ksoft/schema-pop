@@ -1,24 +1,27 @@
 /// <reference types="@types/bun" />
+import { type } from "arktype";
 import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
-import { scope } from "arktype";
-import { binary } from "./schema/binary";
-import { SchemaAnalyzer } from "./layout/analyzer";
 import {
 	LAYOUT_JSON_SCHEMA_VERSION,
 	readLayoutPlan,
 	writeLayoutPlan,
 } from "./layout-io";
+import { SchemaAnalyzer } from "./layout/analyzer";
+import { binary } from "./schema/binary";
+import { fromModule } from "./utils/arkCodec";
 
 describe("layout-io — write/read round-trip", () => {
 	test("write then read reproduces the plan exactly", async () => {
 		const plan = new SchemaAnalyzer(
-			scope({
-				...binary.import(),
-				S: { a: "u8", b: "u32", c: "i16" },
-			}),
+			fromModule(
+				type.module({
+					...binary,
+					S: { a: "u8", b: "u32", c: "i16" },
+				}),
+			),
 		).analyze("v1", "le");
 
 		const dir = await fs.mkdtemp(path.join(os.tmpdir(), "schema-pop-io-"));

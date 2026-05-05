@@ -6,7 +6,7 @@ import { binary } from "./binary";
  * Core schema definitions for the Linear Layout Plan (LLP).
  */
 export const $layout = scope({
-	...binary.import(),
+	...binary,
 
 	VersionNumber: type("string").pipe((v) => {
 		let slug = v.replace(/[.-]/g, "_").replace(/[^a-zA-Z0-9_]/g, "");

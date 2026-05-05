@@ -12,14 +12,19 @@ import type { NamingStrategy } from "./schema/exporter";
 function indent(): string;
 function indent(n: number): string;
 function indent(text: string, prefix?: string): string;
-function indent(arg?: number | string, prefix = "\t"): string {
+function indent(n: number, text: string): string;
+function indent(arg?: number | string, arg2?: string): string {
 	if (typeof arg === "string") {
 		return arg
 			.split("\n")
-			.map((l) => (l ? `${prefix}${l}` : l))
+			.map((l) => (l ? `${arg2}${l}` : l))
 			.join("\n");
-	}
-	return "\t".repeat(arg ?? 1);
+	} else if (typeof arg === "number" && typeof arg2 === "string") {
+		return arg2
+			.split("\n")
+			.map((l) => indent(arg, l))
+			.join("\n");
+	} else return "\t".repeat(arg ?? 1);
 }
 
 function toSafeVersionIdentifier(version: string): string {
@@ -112,6 +117,7 @@ export interface ExporterToolsKit {
 	isRichType: typeof isRichType;
 	typeName: (n: string) => string;
 	fieldName: (n: string) => string;
+	wrapBlock: (code: string) => string;
 }
 
 /**
@@ -131,5 +137,6 @@ export function ExporterTools(cfg: {
 		isRichType,
 		typeName: (n: string) => applyNaming(n, cfg.typeNaming ?? "original"),
 		fieldName: (n: string) => applyNaming(n, cfg.fieldNaming ?? "original"),
+		wrapBlock: (code: string) => `{\n${indent(code)}\n}`,
 	};
 }

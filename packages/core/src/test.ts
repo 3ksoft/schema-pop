@@ -1,7 +1,8 @@
 import { SchemaAnalyzer } from "./layout/analyzer";
 import { testScope } from "./schema/test";
+import { fromModule } from "./utils/arkCodec";
 
-const analyzer = new SchemaAnalyzer(testScope);
+const analyzer = new SchemaAnalyzer(fromModule(testScope));
 
 try {
 	const plan = analyzer.analyze("1.0");

@@ -19,14 +19,14 @@ function analyze(s: any, version: string) {
 
 const v1 = analyze(
 	scope({
-		...binary.import(),
+		...binary,
 		Battery: { voltage_mv: "u32", current: "i32" },
 	}),
 	"v1",
 );
 const v2 = analyze(
 	scope({
-		...binary.import(),
+		...binary,
 		...migrations.import(),
 		Battery: {
 			voltage: "Renamed<u32, 'voltage_mv'>",
@@ -38,7 +38,7 @@ const v2 = analyze(
 );
 const v3 = analyze(
 	scope({
-		...binary.import(),
+		...binary,
 		Battery: {
 			voltage: "u16", // narrowing
 			current: "i32",

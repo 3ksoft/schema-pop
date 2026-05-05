@@ -1,5 +1,5 @@
-import type { LayoutPlan, Field, BaseConfig, ExporterPlugin } from "schema-pop";
-import { applyNaming, ExporterTools } from "schema-pop";
+import type { BaseConfig, ExporterPlugin, Field, LayoutPlan } from "schema-pop";
+import { ExporterTools } from "schema-pop";
 
 export interface WgslConfig extends BaseConfig {
 	/**
@@ -51,18 +51,18 @@ function getWgslType(f: Field): string {
 
 export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig> {
 	const cfg = {
-		fieldNaming: "snake_case",
-		typeNaming: "PascalCase",
+		fieldNaming: "original",
+		typeNaming: "original",
 		commentStyle: "slash",
 		paddingStyle: "fields",
 		...config,
 	} as Required<Pick<WgslConfig, "paddingStyle">> & WgslConfig;
+	const { isRichType, typeName, fieldName } = ExporterTools(cfg);
 	return {
 		name: "wgsl",
 		extension: "wgsl",
 		config: cfg,
 		generate: (plan: LayoutPlan) => {
-			const { isRichType } = ExporterTools(cfg);
 			let code = "";
 			for (const t of plan.types) {
 				if (isRichType(t)) {
@@ -72,13 +72,13 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig> {
 					continue;
 				}
 				if (t.kind === "alias") {
-					const aliasName = applyNaming(t.name, cfg.typeNaming!);
+					const aliasName = typeName(t.name);
 					const target = getWgslType(t.type);
 					code += `alias ${aliasName} = ${target};\n\n`;
 					continue;
 				}
 				if (t.kind === "struct") {
-					code += `struct ${applyNaming(t.name, cfg.typeNaming!)} {\n`;
+					code += `struct ${typeName(t.name)} {\n`;
 					let currentBitfieldOffset = -1;
 					for (const f of t.fields) {
 						if (f.type.kind !== "unit") {
@@ -93,24 +93,24 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig> {
 								}
 							} else {
 								const wgslType = getWgslType(f.type);
-								const fieldName = applyNaming(f.name, cfg.fieldNaming!);
+								const name = fieldName(f.name);
 
 								if (f.paddingAfter > 0) {
 									if (cfg.paddingStyle === "size") {
 										const totalSize = f.size + f.paddingAfter;
-										code += `\t@size(${totalSize}) ${fieldName}: ${wgslType},\n`;
+										code += `\t@size(${totalSize}) ${name}: ${wgslType},\n`;
 									} else {
 										// "fields" — explicit named padding slot(s)
-										code += `\t${fieldName}: ${wgslType},\n`;
+										code += `\t${name}: ${wgslType},\n`;
 										const padWords = Math.ceil(f.paddingAfter / 4);
 										if (padWords === 1) {
-											code += `\t_pad_${fieldName}: u32,\n`;
+											code += `\t_pad_${name}: u32,\n`;
 										} else {
-											code += `\t_pad_${fieldName}: array<u32, ${padWords}>,\n`;
+											code += `\t_pad_${name}: array<u32, ${padWords}>,\n`;
 										}
 									}
 								} else {
-									code += `\t${fieldName}: ${wgslType},\n`;
+									code += `\t${name}: ${wgslType},\n`;
 								}
 							}
 						}

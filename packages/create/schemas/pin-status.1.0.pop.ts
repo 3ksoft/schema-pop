@@ -4,7 +4,7 @@
  */
 import { scope, binary } from "schema-pop";
 export const $ = scope({
-	...binary.import(),
+	...binary,
 	BasePin: {
 		pin_number: "0 <= number <= 21",
 	},

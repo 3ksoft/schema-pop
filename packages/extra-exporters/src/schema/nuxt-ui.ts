@@ -33,7 +33,7 @@ import { ExporterTools } from "schema-pop";
 export interface NuxtUiConfig extends BaseConfig {
 	/**
 	 * Validation library to emit. Only `arktype` is implemented today —
-	 * lines up with the rest of the project (binary.import() supplies
+	 * lines up with the rest of the project (binary supplies
 	 * primitive bounds). Kept on the config so callers can opt-in to a
 	 * different validator later without breaking the API.
 	 */
@@ -57,7 +57,7 @@ export interface NuxtUiConfig extends BaseConfig {
  * Per-primitive UI metadata.
  *  - `arkDef` is the standalone arktype string definition we inline at
  *    the top of `schemas.ts` for every primitive the schema actually
- *    references. We embed (rather than `binary.import()` from
+ *    references. We embed (rather than `binary` from
  *    schema-pop) so the generated code carries no runtime dep on
  *    schema-pop — only `arktype`.
  *  - `min` / `max` / `step` drive `<UInputNumber>` props.

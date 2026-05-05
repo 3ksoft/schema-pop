@@ -1,21 +1,22 @@
 /// <reference types="@types/bun" />
+import { type } from "arktype";
 import { describe, expect, test } from "bun:test";
-import { scope } from "arktype";
 import { binary } from "../schema/binary";
 import { migrations } from "../schema/migrations";
+import { fromModule } from "../utils/arkCodec";
 import { SchemaAnalyzer } from "./analyzer";
 
 describe("migrationMeta extraction", () => {
 	test("ArkType native default → field.migrationMeta.defaultValue", () => {
-		const s = scope({
-			...binary.import(),
+		const s = type.module({
+			...binary,
 			BatteryV2: {
 				current: "i32",
 				firmware: "u16 = 1",
 				flags: "u8 = 0",
 			},
 		});
-		const plan = new SchemaAnalyzer(s, {
+		const plan = new SchemaAnalyzer(fromModule(s), {
 			wordSize: 64,
 			autoLayout: false,
 			layoutType: "aligned",
@@ -37,15 +38,15 @@ describe("migrationMeta extraction", () => {
 	});
 
 	test("Renamed<T, 'oldName'> → field.migrationMeta.renamedFrom", () => {
-		const s = scope({
-			...binary.import(),
+		const s = type.module({
+			...binary,
 			...migrations.import(),
 			BatteryV2: {
 				voltage: "Renamed<u32, 'voltage_mv'>",
 				current: "i32",
 			},
 		});
-		const plan = new SchemaAnalyzer(s, {
+		const plan = new SchemaAnalyzer(fromModule(s), {
 			wordSize: 64,
 			autoLayout: false,
 			layoutType: "aligned",
@@ -63,15 +64,15 @@ describe("migrationMeta extraction", () => {
 	});
 
 	test("Renamed and ArkType default compose on the same field", () => {
-		const s = scope({
-			...binary.import(),
+		const s = type.module({
+			...binary,
 			...migrations.import(),
 			Wide: {
 				// Renamed AND has a default — both should land in migrationMeta
 				v: "Renamed<u16, 'old_v'> = 7",
 			},
 		});
-		const plan = new SchemaAnalyzer(s, {
+		const plan = new SchemaAnalyzer(fromModule(s), {
 			wordSize: 64,
 			autoLayout: false,
 			layoutType: "aligned",
@@ -87,11 +88,11 @@ describe("migrationMeta extraction", () => {
 	});
 
 	test("default-bearing field is NOT wrapped in optional at binary layout", () => {
-		const s = scope({
-			...binary.import(),
+		const s = type.module({
+			...binary,
 			Cfg: { x: "u8 = 5" },
 		});
-		const plan = new SchemaAnalyzer(s, {
+		const plan = new SchemaAnalyzer(fromModule(s), {
 			wordSize: 64,
 			autoLayout: false,
 			layoutType: "aligned",
@@ -104,12 +105,12 @@ describe("migrationMeta extraction", () => {
 	});
 
 	test("type-level Renamed → plan.migrationMeta", () => {
-		const s = scope({
-			...binary.import(),
+		const s = type.module({
+			...binary,
 			...migrations.import(),
 			DeviceStatus: "Renamed<u8, 'OldStatus'>",
 		});
-		const plan = new SchemaAnalyzer(s, {
+		const plan = new SchemaAnalyzer(fromModule(s), {
 			wordSize: 64,
 			autoLayout: false,
 			layoutType: "aligned",

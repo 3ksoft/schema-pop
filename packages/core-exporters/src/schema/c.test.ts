@@ -92,9 +92,9 @@ describe("c exporter — useOriginalType", () => {
 
 describe("c exporter — generateMigration", () => {
 	test("uses prefixed type names + ArkType default literal", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", firmware: "u16 = 9" } }),
+			scope({ ...binary, B: { x: "u32", firmware: "u16 = 9" } }),
 			"v2",
 		);
 		const out = c({ dest: "out.h" }).generateMigration!(v1, v2);
@@ -105,13 +105,10 @@ describe("c exporter — generateMigration", () => {
 	});
 
 	test("Renamed field reads from old name", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migrations.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -122,8 +119,8 @@ describe("c exporter — generateMigration", () => {
 	});
 
 	test("Narrowing → only declaration, no body", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const out = c({ dest: "out.h" }).generateMigration!(v1, v2);
 		expect(out).toContain("/* schema-pop: implement");
 		expect(out).not.toContain("dst->x =");

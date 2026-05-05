@@ -1,5 +1,4 @@
-import { type Type, generic, Hkt, scope } from "arktype";
-
+import { generic, Hkt, scope, type Type } from "arktype";
 export const SCHEMA_POP_KIND = " _pop_kind";
 
 declare global {
@@ -33,6 +32,29 @@ export const Describe = generic(["t", "unknown"], ["d", "string"])(
 	},
 );
 
+function explainType(t: string) {
+	// match u1 u2, i1, i2, i3, f1, f2 pattern and explain as "unsigned 1-bit integer", etc.
+	if (/^[uif](\d+)$/.test(t)) {
+		var typeDesc = [];
+		if (t[0] === "u") {
+			typeDesc.push("unsigned");
+		}
+		if (t[0] === "i") {
+			typeDesc.push("signed");
+		}
+		const bits = t.match(/^.[uif](\d+)$/)?.[1];
+
+		typeDesc.push(`${bits}-bit`);
+		if (t[0] === "f") {
+			typeDesc.push("float");
+		} else {
+			typeDesc.push("integer");
+		}
+		return typeDesc.join(" ");
+	}
+	return t;
+}
+
 /**
  * Binary metadata wrapper
  */
@@ -47,6 +69,7 @@ export const Binary = generic(
 			size: (args.size as any).unit,
 			align: (args.align as any).unit,
 			type: (args.type as any).unit,
+			description: explainType((args.type as any).unit),
 			SCHEMA_POP_KIND: "binary",
 		});
 	},
@@ -62,6 +85,7 @@ export const Bit = generic(["t", "unknown"], ["size", "number"])(
 	(args) => {
 		return (args.t as Type).configure({
 			size: (args.size as any).unit,
+			description: explainType((args.size as any).unit),
 			SCHEMA_POP_KIND: "bitwise",
 		});
 	},
@@ -108,7 +132,7 @@ export const At = generic(["t", "unknown"], ["addr", "number"])(
 /**
  * Marks the field or type as obsolete. Pass an optional reason string —
  * exporters render this as language-native deprecation (Rust #[deprecated],
- * C++ [[deprecated]], TS JSDoc @deprecated, OpenAPI deprecated: true) and
+ * C++ [[deprecated]], TS JSDoc deprecated  OpenAPI deprecated: true) and
  * docs surface it as a strikethrough/pill.
  */
 export const Obsolete = generic(["t", "unknown"], ["reason", "string"])(

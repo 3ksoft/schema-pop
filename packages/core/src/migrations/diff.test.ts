@@ -19,7 +19,7 @@ function analyze(s: any, version: string): LayoutPlan {
 describe("diffPlans", () => {
 	test("identical plans → all types unchanged, status auto", () => {
 		const s1 = scope({
-			...binary.import(),
+			...binary,
 			Battery: { voltage: "u32", current: "i32" },
 		});
 		const p1 = analyze(s1, "v1");
@@ -30,13 +30,10 @@ describe("diffPlans", () => {
 	});
 
 	test("field added with ArkType default → auto", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), Battery: { voltage: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, Battery: { voltage: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Battery: { voltage: "u32", firmware: "u16 = 1" },
 			}),
 			"v2",
@@ -55,11 +52,8 @@ describe("diffPlans", () => {
 	});
 
 	test("field added without default (primitive) → language-default, auto", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", y: "u8" } }),
-			"v2",
-		);
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u32", y: "u8" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const b = diff.types.find((t) => "to" in t && t.to.name === "B");
 		if (!b || b.kind !== "changed") throw new Error();
@@ -72,10 +66,10 @@ describe("diffPlans", () => {
 
 	test("field removed → auto", () => {
 		const v1 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", legacy: "u16" } }),
+			scope({ ...binary, B: { x: "u32", legacy: "u16" } }),
 			"v1",
 		);
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v2");
+		const v2 = analyze(scope({ ...binary, B: { x: "u32" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const b = diff.types.find((t) => "to" in t && t.to.name === "B");
 		if (!b || b.kind !== "changed") throw new Error();
@@ -85,13 +79,10 @@ describe("diffPlans", () => {
 	});
 
 	test("field renamed via Renamed marker → auto", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -109,14 +100,8 @@ describe("diffPlans", () => {
 	});
 
 	test("rename without marker is reported as (removed, added)", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
-		const v2 = analyze(
-			scope({ ...binary.import(), B: { voltage: "u32" } }),
-			"v2",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { voltage: "u32" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const b = diff.types.find((t) => "to" in t && t.to.name === "B");
 		if (!b || b.kind !== "changed") throw new Error();
@@ -125,8 +110,8 @@ describe("diffPlans", () => {
 	});
 
 	test("type widened (u8 → u16) → auto", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u8" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u8" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const b = diff.types.find((t) => "to" in t && t.to.name === "B");
 		if (!b || b.kind !== "changed") throw new Error();
@@ -136,8 +121,8 @@ describe("diffPlans", () => {
 	});
 
 	test("type narrowed (u32 → u16) → user-supplied", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const b = diff.types.find((t) => "to" in t && t.to.name === "B");
 		if (!b || b.kind !== "changed") throw new Error();
@@ -148,8 +133,8 @@ describe("diffPlans", () => {
 	});
 
 	test("type changed across families (u32 → f32) → user-supplied", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "f32" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "f32" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const b = diff.types.find((t) => "to" in t && t.to.name === "B");
 		if (!b || b.kind !== "changed") throw new Error();
@@ -159,10 +144,10 @@ describe("diffPlans", () => {
 	});
 
 	test("type added → auto (no inputs from v1)", () => {
-		const v1 = analyze(scope({ ...binary.import(), A: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, A: { x: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				A: { x: "u32" },
 				B: { y: "u32" },
 			}),
@@ -178,23 +163,23 @@ describe("diffPlans", () => {
 	test("type removed → auto (no migration target)", () => {
 		const v1 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				A: { x: "u32" },
 				Old: { y: "u16" },
 			}),
 			"v1",
 		);
-		const v2 = analyze(scope({ ...binary.import(), A: { x: "u32" } }), "v2");
+		const v2 = analyze(scope({ ...binary, A: { x: "u32" } }), "v2");
 		const diff = diffPlans(v1, v2);
 		const old = diff.types.find((t) => "from" in t && t.from?.name === "Old");
 		expect(old?.kind).toBe("removed");
 	});
 
 	test("type-level Renamed (alias) → renamed TypeDiff", () => {
-		const v1 = analyze(scope({ ...binary.import(), DeviceStatus: "u8" }), "v1");
+		const v1 = analyze(scope({ ...binary, DeviceStatus: "u8" }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				RuntimeStatus: "Renamed<u8, 'DeviceStatus'>",
 			}),
@@ -212,7 +197,7 @@ describe("diffPlans", () => {
 	test("union variant added → auto", () => {
 		const v1 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Idle: { tag: "0", x: "u8" },
 				Active: { tag: "1", y: "u16" },
 				Status: "Idle | Active",
@@ -221,7 +206,7 @@ describe("diffPlans", () => {
 		);
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Idle: { tag: "0", x: "u8" },
 				Active: { tag: "1", y: "u16" },
 				Suspended: { tag: "2", z: "u8" },
@@ -240,7 +225,7 @@ describe("diffPlans", () => {
 	test("union variant removed → user-supplied", () => {
 		const v1 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				A: { tag: "0", x: "u8" },
 				B: { tag: "1", y: "u16" },
 				X: "A | B",
@@ -249,7 +234,7 @@ describe("diffPlans", () => {
 		);
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				A: { tag: "0", x: "u8" },
 				B: { tag: "1", y: "u16" },
 				X: "A",
@@ -273,14 +258,14 @@ describe("diffPlans", () => {
 	test("enum variant Renamed → renamed change with oldName, status auto", () => {
 		const v1 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Status: "'Idle' | 'Active' | 'Suspended'",
 			}),
 			"v1",
 		);
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				Status: "'Idle' | 'Active' | Renamed<'Sleep', 'Suspended'>",
 			}),
@@ -302,9 +287,9 @@ describe("diffPlans", () => {
 	});
 
 	test("plan status aggregates to user-supplied if any change is", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u16" } }), // narrowing
+			scope({ ...binary, B: { x: "u16" } }), // narrowing
 			"v2",
 		);
 		const diff = diffPlans(v1, v2);

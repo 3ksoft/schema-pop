@@ -14,7 +14,7 @@ function analyze(s: any, version: string, layoutType: any = "aligned") {
 }
 
 function gen(s: any, cfg: Parameters<typeof wgsl>[0] = { dest: "out.wgsl" }) {
-	return wgsl(cfg).generate(analyze(scope({ ...binary.import(), ...s }), "v1"));
+	return wgsl(cfg).generate(analyze(scope({ ...binary, ...s }), "v1"));
 }
 
 function genStd430(
@@ -22,7 +22,7 @@ function genStd430(
 	cfg: Parameters<typeof wgsl>[0] = { dest: "out.wgsl" },
 ) {
 	return wgsl(cfg).generate(
-		analyze(scope({ ...binary.import(), ...s }), "v1", "std430"),
+		analyze(scope({ ...binary, ...s }), "v1", "std430"),
 	);
 }
 

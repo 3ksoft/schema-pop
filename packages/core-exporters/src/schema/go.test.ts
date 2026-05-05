@@ -24,7 +24,7 @@ describe("go exporter — primitives + struct shape", () => {
 	test("emits package header and struct with native Go types", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Sample: {
 					tiny: "u8",
 					word: "u32",
@@ -49,7 +49,7 @@ describe("go exporter — primitives + struct shape", () => {
 
 	test("u128 / i128 fall back to [16]byte", () => {
 		const plan = analyze(
-			scope({ ...binary.import(), Big: { a: "u128", b: "i128" } }),
+			scope({ ...binary, Big: { a: "u128", b: "i128" } }),
 			"v1",
 		);
 		const out = emit(plan);
@@ -58,10 +58,7 @@ describe("go exporter — primitives + struct shape", () => {
 	});
 
 	test("explicit padding emitted as blank `_ [N]byte` field", () => {
-		const plan = analyze(
-			scope({ ...binary.import(), P: { a: "u8", b: "u32" } }),
-			"v1",
-		);
+		const plan = analyze(scope({ ...binary, P: { a: "u8", b: "u32" } }), "v1");
 		const out = emit(plan);
 		// u8 followed by u32 needs 3-byte padding before the u32 to keep
 		// natural alignment — emitted as a blank field.
@@ -69,7 +66,7 @@ describe("go exporter — primitives + struct shape", () => {
 	});
 
 	test("size assertion via unsafe.Sizeof — pulls in `unsafe` import", () => {
-		const plan = analyze(scope({ ...binary.import(), S: { x: "u32" } }), "v1");
+		const plan = analyze(scope({ ...binary, S: { x: "u32" } }), "v1");
 		const out = emit(plan);
 		expect(out).toContain('import "unsafe"');
 		expect(out).toMatch(/unsafe\.Sizeof\(S\{\}\) - \d+/);
@@ -80,7 +77,7 @@ describe("go exporter — enums, aliases, optional, arrays", () => {
 	test("string-literal union → typed string + typed const block", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Mode: "'idle' | 'active' | 'error'",
 			}),
 			"v1",
@@ -95,14 +92,14 @@ describe("go exporter — enums, aliases, optional, arrays", () => {
 	});
 
 	test("alias renders as `type X = Y`", () => {
-		const plan = analyze(scope({ ...binary.import(), Counter: "u32" }), "v1");
+		const plan = analyze(scope({ ...binary, Counter: "u32" }), "v1");
 		const out = emit(plan);
 		expect(out).toContain("type Counter = uint32");
 	});
 
 	test("fixed-length array → [N]T", () => {
 		const plan = analyze(
-			scope({ ...binary.import(), B: { checksum: "u8[] == 16" } }),
+			scope({ ...binary, B: { checksum: "u8[] == 16" } }),
 			"v1",
 		);
 		const out = emit(plan, { includeSizeAssertions: false });
@@ -111,7 +108,7 @@ describe("go exporter — enums, aliases, optional, arrays", () => {
 
 	test("optional field → *T pointer", () => {
 		const plan = analyze(
-			scope({ ...binary.import(), C: { x: "u32", "y?": "u16" } }),
+			scope({ ...binary, C: { x: "u32", "y?": "u16" } }),
 			"v1",
 		);
 		const out = emit(plan, { includeSizeAssertions: false });
@@ -123,7 +120,7 @@ describe("go exporter — deprecation + config", () => {
 	test("Obsolete<> → `// Deprecated:` line above field", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				B: { x: "u32" },
 			}),
 			"v1",
@@ -138,13 +135,13 @@ describe("go exporter — deprecation + config", () => {
 	});
 
 	test("custom package name overrides default", () => {
-		const plan = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const plan = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const out = emit(plan, { package: "telemetry" });
 		expect(out).toMatch(/^package telemetry/);
 	});
 
 	test("includeSizeAssertions: false omits unsafe import", () => {
-		const plan = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const plan = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const out = emit(plan, { includeSizeAssertions: false });
 		expect(out).not.toContain('import "unsafe"');
 		expect(out).not.toContain("unsafe.Sizeof");
@@ -155,7 +152,7 @@ describe("go exporter — versionNamespace prefix", () => {
 	test("prefixes types + consts + refs with version slug", () => {
 		const plan = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Mode: "'idle' | 'active'",
 				B: { mode: "Mode", x: "u32" },
 			}),
@@ -174,7 +171,7 @@ describe("go exporter — versionNamespace prefix", () => {
 	});
 
 	test("default (versionNamespace: false) leaves types unprefixed", () => {
-		const plan = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "1");
+		const plan = analyze(scope({ ...binary, B: { x: "u32" } }), "1");
 		const out = emit(plan);
 		expect(out).toContain("type B struct");
 		expect(out).not.toContain("V1B");
@@ -183,9 +180,9 @@ describe("go exporter — versionNamespace prefix", () => {
 
 describe("go exporter — generateMigration", () => {
 	test("ArkType default → emits literal in field assignment", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", firmware: "u16 = 11" } }),
+			scope({ ...binary, B: { x: "u32", firmware: "u16 = 11" } }),
 			"2",
 		);
 		const out = go({ versionNamespace: true }).generateMigration!(v1, v2);
@@ -194,13 +191,10 @@ describe("go exporter — generateMigration", () => {
 	});
 
 	test("Renamed field reads from old field name", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migScope.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -211,17 +205,17 @@ describe("go exporter — generateMigration", () => {
 	});
 
 	test("Narrowing → user-supplied stub var declaration", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "2");
 		const out = go({ versionNamespace: true }).generateMigration!(v1, v2);
 		expect(out).toContain("// MigrateBFromV1ToV2: implement this");
 		expect(out).toContain("var MigrateBFromV1ToV2 func(src V1B) V2B");
 	});
 
 	test("Without versionNamespace migrations are no-op (both versions need distinct names)", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", y: "u16 = 1" } }),
+			scope({ ...binary, B: { x: "u32", y: "u16 = 1" } }),
 			"2",
 		);
 		const out = go().generateMigration!(v1, v2);
@@ -231,7 +225,7 @@ describe("go exporter — generateMigration", () => {
 
 describe("go exporter — getHarness", () => {
 	test("emits main.go + go.mod + package.json with build script", () => {
-		const plan = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "1");
+		const plan = analyze(scope({ ...binary, B: { x: "u32" } }), "1");
 		const harnessFiles = go({ harness: true }).getHarness!([plan]);
 		// Canonical Go layout keeps schema/ and cmd/harness/ as siblings
 		// under the module root so they don't collide on `package` decls.
@@ -248,9 +242,9 @@ describe("go exporter — getHarness", () => {
 	});
 
 	test("multi-version harness uses prefixed type names", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", y: "u16 = 1" } }),
+			scope({ ...binary, B: { x: "u32", y: "u16 = 1" } }),
 			"2",
 		);
 		const harnessFiles = go({

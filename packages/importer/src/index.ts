@@ -1,25 +1,23 @@
 import * as path from "node:path";
 import { createJiti } from "jiti";
 import {
-	emitArktypeScope,
-	type EmitOptions,
-	type ExtraScope,
-	type SchemaPopIR,
-} from "@schema-pop/treesitter-importer";
-import {
-	computeLayoutPlan,
-	type ComputeLayoutOptions,
-	type LayoutPlan,
-} from "schema-pop";
-import {
-	importFile as treesitterImport,
-	langFromPath as treesitterLangFromPath,
-} from "@schema-pop/treesitter-importer";
-import {
 	importFile as clangImport,
 	langFromPath as clangLangFromPath,
 	type ClangLang,
 } from "@schema-pop/clang-importer";
+import {
+	emitArktypeScope,
+	type EmitOptions,
+	type ExtraScope,
+	type SchemaPopIR,
+	importFile as treesitterImport,
+	langFromPath as treesitterLangFromPath,
+} from "@schema-pop/treesitter-importer";
+import type { LayoutPlan } from "schema-pop";
+import {
+	computeLayoutPlan,
+	type ComputeLayoutOptions,
+} from "./compute-plan";
 
 export type Engine = "treesitter" | "clang";
 export type Lang = "rust" | "c" | "c++" | "typescript";

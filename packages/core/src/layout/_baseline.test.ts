@@ -15,12 +15,11 @@
  * inline structs (via spread `"..."`), bit-packed sub-byte fields, and
  * rich-mode shapes (string with maxLength, map, any).
  */
+import { scope } from "arktype";
 import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { scope } from "arktype";
 import { binary } from "../schema/binary";
-import { bitwise } from "../schema/bitwise";
 import { SchemaAnalyzer, type AnalyzerConfig } from "./analyzer";
 
 type FixtureFn = () => any;
@@ -34,31 +33,31 @@ const FIXTURES: Record<string, Fixture> = {
 	primitives_native_align: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Sample: { tiny: "u8", word: "u32", signed: "i32", flag: "bool" },
 			}),
 	},
 	primitives_bigint: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Big: { a: "u128", b: "i128", c: "u64", d: "f64" },
 			}),
 	},
 	enum_string_union: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Mode: "'idle' | 'active' | 'error'",
 			}),
 	},
 	alias_to_primitive: {
-		scope: () => scope({ ...binary.import(), Counter: "u32" }),
+		scope: () => scope({ ...binary, Counter: "u32" }),
 	},
 	struct_with_struct_ref: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Inner: { x: "u8" },
 				Outer: { inner: "Inner", flag: "bool" },
 			}),
@@ -66,7 +65,7 @@ const FIXTURES: Record<string, Fixture> = {
 	optional_field: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Cfg: { name: "u32", "age?": "u8" },
 			}),
 		cfg: { mode: "rich" },
@@ -74,14 +73,14 @@ const FIXTURES: Record<string, Fixture> = {
 	fixed_array: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Buf: { data: "u8[] == 16" },
 			}),
 	},
 	bounded_array_rich: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Tags: { items: "u32[] <= 10" },
 			}),
 		cfg: { mode: "rich" },
@@ -89,7 +88,7 @@ const FIXTURES: Record<string, Fixture> = {
 	tagged_union: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				A: { x: "u8" },
 				B: { y: "u16" },
 				U: "A | B",
@@ -98,7 +97,7 @@ const FIXTURES: Record<string, Fixture> = {
 	inline_struct_via_spread: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Base: { id: "u32" },
 				Derived: { "...": "Base", extra: "u8" },
 			}),
@@ -106,15 +105,14 @@ const FIXTURES: Record<string, Fixture> = {
 	bit_packed_sub_byte: {
 		scope: () =>
 			scope({
-				...binary.import(),
-				...bitwise.import(),
+				...binary,
 				Flags: { a: "u1", b: "u3", c: "u4" },
 			}),
 	},
 	auto_layout_reorder: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Mixed: { x: "u8", y: "u32", z: "u8" },
 			}),
 		cfg: { autoLayout: true },
@@ -122,7 +120,7 @@ const FIXTURES: Record<string, Fixture> = {
 	zero_padding_layout: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Wire: { a: "u8", b: "u32", c: "u16" },
 			}),
 		cfg: { layoutType: "zero-padding" },
@@ -130,7 +128,7 @@ const FIXTURES: Record<string, Fixture> = {
 	std140_vec3: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Trap: { a: "f32", b: "f32[] == 3" },
 			}),
 		cfg: { layoutType: "std140" },
@@ -138,7 +136,7 @@ const FIXTURES: Record<string, Fixture> = {
 	std430_array: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Data: { values: "f32[] == 10" },
 			}),
 		cfg: { layoutType: "std430" },
@@ -146,7 +144,7 @@ const FIXTURES: Record<string, Fixture> = {
 	rich_string_bounded: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Note: { body: "string <= 80" },
 			}),
 		cfg: { mode: "rich" },
@@ -154,7 +152,7 @@ const FIXTURES: Record<string, Fixture> = {
 	rich_map: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Lookup: { table: "Record<string, u32>" },
 			}),
 		cfg: { mode: "rich" },
@@ -162,7 +160,7 @@ const FIXTURES: Record<string, Fixture> = {
 	rich_unknown_any: {
 		scope: () =>
 			scope({
-				...binary.import(),
+				...binary,
 				Any: { payload: "unknown" },
 			}),
 		cfg: { mode: "rich" },
@@ -178,7 +176,7 @@ function plan(name: string): string {
 		autoLayout: false,
 		layoutType: "aligned",
 		mode: "binary",
-		...(f.cfg ?? {}),
+		...f.cfg,
 	});
 	return JSON.stringify(a.analyze("v1", "le"), null, 2);
 }

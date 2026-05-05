@@ -1,6 +1,5 @@
 import { binary } from "./binary";
-import { bitwise } from "./bitwise";
-import { Reserved, Scale, At, OriginalType } from "./core";
+import { At, OriginalType, Reserved, Scale } from "./core";
 import type { ExporterPlugin } from "./exporter";
 
 /**
@@ -50,8 +49,7 @@ export interface SchemaPopConfig {
  * pre-config-v2 `schemaPop` constant.
  */
 const aliases = {
-	...binary.import(),
-	...bitwise.import(),
+	...binary,
 	"#Reserved": Reserved,
 	"#Scale": Scale,
 	"#At": At,

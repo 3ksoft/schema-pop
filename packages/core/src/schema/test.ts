@@ -1,10 +1,8 @@
-import { scope } from "arktype";
+import { type } from "arktype";
 import { binary } from "./binary";
-import { bitwise } from "./bitwise";
 
-export const testScope = scope({
-	...binary.import(),
-	...bitwise.import(),
+export const testScope = type.module({
+	...binary,
 
 	// Layout / analyzer fixtures
 	Simple: {

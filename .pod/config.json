@@ -28,7 +28,7 @@
     {
       "name": "web",
       "label": "web",
-      "query": "+ web/**/*.{ts,hpp,cpp,rs,toml,json,md,html}"
+      "query": "+ packages/web/**/*.{ts,hpp,cpp,rs,toml,json,md,html}"
     },
     {
       "name": "docs",
@@ -49,6 +49,11 @@
       "name": "manual_test",
       "label": "manual_test",
       "query": "+ manual_test/**/*.{ts,hpp,cpp,rs,toml,json,md,zig}"
+    },
+    {
+      "name": "task",
+      "label": "task",
+      "query": "+ packages/gimli-importer/**/*.{ts,hpp,cpp,rs,toml,json,md}\n+ packages/gimli-importer/target/**"
     }
   ],
   "projectRoot": "/home/kr/Documents/schema-pop",
@@ -64,5 +69,5 @@
   },
   "forceRoot": false,
   "syncVersion": false,
-  "version": "0.0.156"
+  "version": "0.0.160"
 }

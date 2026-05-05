@@ -15,18 +15,18 @@ function analyze(s: any, version: string) {
 
 describe("ts exporter — generateMigration", () => {
 	test("identical plans → no migration emitted", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u32" } }), "v2");
 		const exp = ts({ dest: "out.ts" });
 		const code = exp.generateMigration!(v1, v2);
 		expect(code).toBe("");
 	});
 
 	test("ArkType default → emits literal in body", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				B: { x: "u32", firmware: "u16 = 7" },
 			}),
 			"v2",
@@ -39,13 +39,10 @@ describe("ts exporter — generateMigration", () => {
 	});
 
 	test("Renamed field → emits read from old name", () => {
-		const v1 = analyze(
-			scope({ ...binary.import(), B: { voltage_mv: "u32" } }),
-			"v1",
-		);
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migrations.import(),
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
@@ -56,8 +53,8 @@ describe("ts exporter — generateMigration", () => {
 	});
 
 	test("Narrowing → throw stub with reason", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const code = ts({ dest: "out.ts" }).generateMigration!(v1, v2);
 		expect(code).toContain("status: user-supplied");
 		expect(code).toContain("throw new Error");
@@ -66,8 +63,8 @@ describe("ts exporter — generateMigration", () => {
 	});
 
 	test("Widening → simple passthrough", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u8" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u8" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const code = ts({ dest: "out.ts" }).generateMigration!(v1, v2);
 		expect(code).toContain("status: auto");
 		expect(code).toContain("x: v1.x");
@@ -75,9 +72,9 @@ describe("ts exporter — generateMigration", () => {
 	});
 
 	test("New field without default → language-default emitted", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", flag: "bool" } }),
+			scope({ ...binary, B: { x: "u32", flag: "bool" } }),
 			"v2",
 		);
 		const code = ts({ dest: "out.ts" }).generateMigration!(v1, v2);
@@ -89,14 +86,14 @@ describe("ts exporter — per-variant Renamed (enum)", () => {
 	test("emits switch-case mapping for renamed enum variant", () => {
 		const v1 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				Status: "'Idle' | 'Active' | 'Suspended'",
 			}),
 			"v1",
 		);
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migrations.import(),
 				Status: "'Idle' | 'Active' | Renamed<'Sleep', 'Suspended'>",
 			}),
@@ -112,9 +109,9 @@ describe("ts exporter — per-variant Renamed (enum)", () => {
 
 describe("ts exporter — dispatcher (no migrationsModule)", () => {
 	test("dispatcher emitted in footer with overloads + impl", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", firmware: "u16 = 1" } }),
+			scope({ ...binary, B: { x: "u32", firmware: "u16 = 1" } }),
 			"v2",
 		);
 		const exp = ts({ dest: "out.ts" });
@@ -152,9 +149,9 @@ describe("ts exporter — user mapper integration", () => {
 	});
 
 	test("auto field falls back to user mapper if present", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
 		const v2 = analyze(
-			scope({ ...binary.import(), B: { x: "u32", firmware: "u16 = 1" } }),
+			scope({ ...binary, B: { x: "u32", firmware: "u16 = 1" } }),
 			"v2",
 		);
 		const code = ts({
@@ -170,8 +167,8 @@ describe("ts exporter — user mapper integration", () => {
 	});
 
 	test("user-supplied required field: no auto fallback, throws if user impl missing", () => {
-		const v1 = analyze(scope({ ...binary.import(), B: { x: "u32" } }), "v1");
-		const v2 = analyze(scope({ ...binary.import(), B: { x: "u16" } }), "v2");
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
 		const code = ts({
 			dest: "out.ts",
 			migrationsModule: "./user-migrations",
@@ -202,10 +199,10 @@ describe("ts exporter — user mapper integration", () => {
 	});
 
 	test("renamed alias type: dispatcher registers both old and new names", () => {
-		const v1 = analyze(scope({ ...binary.import(), DeviceStatus: "u8" }), "v1");
+		const v1 = analyze(scope({ ...binary, DeviceStatus: "u8" }), "v1");
 		const v2 = analyze(
 			scope({
-				...binary.import(),
+				...binary,
 				...migrations.import(),
 				// alias-level rename + widen to keep it auto-classified as
 				// renamed (otherwise `unchanged` produces no fn)

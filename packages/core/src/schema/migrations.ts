@@ -7,7 +7,7 @@ import { scope } from "arktype";
  *
  *   import { binary, migrations } from "schema-pop";
  *   const myScope = scope({
- *     ...binary.import(),
+ *     ...binary,
  *     ...migrations.import(),
  *     MyType: { voltage: "Renamed<u32, 'voltage_mv'>" },
  *   });

@@ -10,6 +10,7 @@
 // fields — we mirror that here.
 
 import { schemaPop, scope } from "schema-pop";
+import { cpp } from "@schema-pop/core-exporters";
 import { html, wgsl } from "@schema-pop/extra-exporters";
 
 export const $ = schemaPop(
@@ -17,7 +18,7 @@ export const $ = schemaPop(
 		layout: "std430",
 		autoLayout: false,
 		targets: [
-			wgsl({ dest: "./gpu-physics.wgsl" }),
+			cpp({ dest: "./gpu-physics.wgsl" }),
 			html({ dest: "./gpu-physics.html" }),
 		],
 	},
