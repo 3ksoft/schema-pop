@@ -14,13 +14,13 @@ class Telemetry:
     uptime_ms: int
     status: str
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["uptime_ms", "status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i64" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["uptime_ms", "status"]);
+			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});
 
@@ -30,11 +30,11 @@ class Telemetry:
     uptime_ms: int = 0
     status: str = "ok"
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["uptime_ms", "status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i64" });
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["uptime_ms", "status"]);
+			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
 		}
 	});
 
@@ -45,20 +45,21 @@ class Data:
     note: Optional[str]
     other: int | None
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i64" },
+		const s = r.items["Data"]!;
+		if (s.type === "object") {
+			expect(s.fields["tags"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i64" },
 			});
-			expect(s.fields[1]!.type).toEqual({
-				kind: "optional",
-				inner: { kind: "string" },
+			expect(s.fields["note"]).toMatchObject({
+				type: "string",
 			});
-			expect(s.fields[2]!.type).toEqual({
-				kind: "optional",
-				inner: { kind: "primitive", name: "i64" },
+			expect((s.fields["note"] as any).required).toBe(false);
+			expect(s.fields["other"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
 			});
+			expect((s.fields["other"] as any).required).toBe(false);
 		}
 	});
 
@@ -68,10 +69,10 @@ class Status(Enum):
     Idle = 1
     Active = 2
         `);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual(["Idle", "Active"]);
+		const e = r.items["Status"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual(["Idle", "Active"]);
 		}
 	});
 
@@ -82,10 +83,10 @@ class Device:
     id: int
     """Unique ID."""
         `);
-		const s = r.items[0]!;
+		const s = r.items["Device"]!;
 		expect(s.description).toBe("Represents a connected device.");
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.description).toBe("Unique ID.");
+		if (s.type === "object") {
+			expect(s.fields["id"]!.description).toBe("Unique ID.");
 		}
 	});
 });

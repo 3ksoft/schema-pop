@@ -15,25 +15,23 @@ describe("php importer — walker", () => {
                 public string $status;
             }
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["uptime_ms", "status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i64" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["uptime_ms", "status"]);
+			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});
 
 	test("optional field — `?T`", async () => {
 		const r = await ir(`<?php class I { public ?string $note; }`);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			const note = s.fields.find((f) => f.name === "note")!;
-			expect(note.type.kind).toBe("optional");
-			if (note.type.kind === "optional") {
-				expect(note.type.inner).toEqual({ kind: "string" });
-			}
+		const s = r.items["I"]!;
+		if (s.type === "object") {
+			const note = s.fields["note"]!;
+			expect((note as any).required).toBe(false);
+			expect(note.type).toBe("string");
 		}
 	});
 
@@ -41,10 +39,10 @@ describe("php importer — walker", () => {
 		const r = await ir(
 			`<?php enum Severity { case Info; case Warn; case Error; }`,
 		);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual(["Info", "Warn", "Error"]);
+		const e = r.items["Severity"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual(["Info", "Warn", "Error"]);
 		}
 	});
 });

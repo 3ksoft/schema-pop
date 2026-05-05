@@ -1,6 +1,6 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
-import { SchemaAnalyzer, scope, binary } from "schema-pop";
+import { SchemaAnalyzer, scope, binary } from "./ir";
 import { parseRust } from "./parser";
 import { walkRustFile } from "./walk-rust";
 import { emitArktypeScope } from "./emit";

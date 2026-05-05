@@ -16,42 +16,40 @@ describe("typescript importer — walker", () => {
                 tags: number[];
             }
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual([
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual([
 				"uptime_ms",
 				"status",
 				"tags",
 			]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "f64" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
-			expect(s.fields[2]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "f64" },
+			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "f64" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
+			expect(s.fields["tags"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "f64" },
 			});
 		}
 	});
 
 	test("optional field — `name?: T`", async () => {
 		const r = await ir(`interface I { x: number; note?: string; }`);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			const note = s.fields.find((f) => f.name === "note")!;
-			expect(note.type.kind).toBe("optional");
-			if (note.type.kind === "optional") {
-				expect(note.type.inner).toEqual({ kind: "string" });
-			}
+		const s = r.items["I"]!;
+		if (s.type === "object") {
+			const note = s.fields["note"]!;
+			expect((note as any).required).toBe(false);
+			expect(note.type).toBe("string");
 		}
 	});
 
 	test("string-literal union → unit enum (any width)", async () => {
 		const r = await ir(`type Mode = 'Idle' | 'Active' | 'Error' | 'Offline';`);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual([
+		const e = r.items["Mode"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual([
 				"Idle",
 				"Active",
 				"Error",
@@ -62,19 +60,19 @@ describe("typescript importer — walker", () => {
 
 	test("enum declaration → unit enum", async () => {
 		const r = await ir(`enum Severity { Info, Warn, Error }`);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual(["Info", "Warn", "Error"]);
+		const e = r.items["Severity"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual(["Info", "Warn", "Error"]);
 		}
 	});
 
 	test("type alias of object → struct", async () => {
 		const r = await ir(`type Reading = { sensor_id: number; value: number };`);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["sensor_id", "value"]);
+		const s = r.items["Reading"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["sensor_id", "value"]);
 		}
 	});
 
@@ -87,36 +85,33 @@ describe("typescript importer — walker", () => {
                 status: string;
             }
         `);
-		const s = r.items[0]!;
+		const s = r.items["Telemetry"]!;
 		expect(s.description).toContain("Telemetry packet");
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.description).toContain("Monotonic clock");
+		if (s.type === "object") {
+			expect(s.fields["uptime_ms"]!.description).toContain("Monotonic clock");
 		}
 	});
 
 	test("union of refs (not literals) → unknown alias for now", async () => {
 		const r = await ir(`type Either = Foo | Bar;`);
-		const a = r.items[0]!;
-		expect(a.kind).toBe("alias");
-		if (a.kind === "alias") {
-			expect(a.type.kind).toBe("unknown");
-		}
+		const a = r.items["Either"]!;
+		expect(a.type).toBe("any");
 	});
 
 	test("Array<T> generic resolves to vec", async () => {
 		const r = await ir(`interface I { xs: Array<number>; }`);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "f64" },
+		const s = r.items["I"]!;
+		if (s.type === "object") {
+			expect(s.fields["xs"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "f64" },
 			});
 		}
 	});
 
 	test("export keyword doesn't change resolution", async () => {
 		const r = await ir(`export interface I { x: number }`);
-		expect(r.items).toHaveLength(1);
-		expect(r.items[0]!.kind).toBe("struct");
+		expect(Object.keys(r.items)).toHaveLength(1);
+		expect(r.items["I"]!.type).toBe("object");
 	});
 });

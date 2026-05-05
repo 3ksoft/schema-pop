@@ -1,11 +1,5 @@
 import type { Node as TSNode, Tree } from "web-tree-sitter";
-import type {
-	IRField,
-	IREnumVariant,
-	IRItem,
-	SchemaPopIR,
-	IRType,
-} from "schema-pop";
+import type { IRField, IREnumVariant, IRItem, SchemaPopIR, IRType } from "./ir";
 import { downgradeUnknownRefs } from "./known-names";
 
 export interface WalkSwiftOptions {

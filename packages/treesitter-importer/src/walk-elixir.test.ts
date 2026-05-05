@@ -18,20 +18,20 @@ describe("elixir importer", () => {
                 }
             end
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual([
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual([
 				"uptime",
 				"status",
 				"flags",
 			]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i64" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
-			expect(s.fields[2]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i64" },
+			expect(s.fields["uptime"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
+			expect(s.fields["flags"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i64" },
 			});
 		}
 	});
@@ -42,10 +42,10 @@ describe("elixir importer", () => {
                 defstruct [items: [], tag: nil]
             end
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["items", "tag"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "unknown", raw: "any" });
+		const s = r.items["Config"]!;
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["items", "tag"]);
+			expect(s.fields["items"]).toMatchObject({ type: "any", originalType: "any" });
 		}
 	});
 });

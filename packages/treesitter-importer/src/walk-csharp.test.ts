@@ -16,30 +16,30 @@ describe("c# importer", () => {
                 private int hidden;
             }
         `);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["Uptime", "Status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i32" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["Uptime", "Status"]);
+			expect(s.fields["Uptime"]).toMatchObject({ type: "number", binaryType: "i32" });
+			expect(s.fields["Status"]).toMatchObject({ type: "string" });
 		}
 	});
 
 	test("record structural typing", async () => {
 		const r = await ir(`public record Telemetry(int Uptime, string Status);`);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["Uptime", "Status"]);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["Uptime", "Status"]);
 		}
 	});
 
 	test("enum extraction", async () => {
 		const r = await ir(`public enum Status { Idle, Active }`);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual(["Idle", "Active"]);
+		const e = r.items["Status"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual(["Idle", "Active"]);
 		}
 	});
 
@@ -50,15 +50,15 @@ describe("c# importer", () => {
                 public List<string> Labels;
             }
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i32" },
+		const s = r.items["Data"]!;
+		if (s.type === "object") {
+			expect(s.fields["Numbers"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i32" },
 			});
-			expect(s.fields[1]!.type).toEqual({
-				kind: "array",
-				item: { kind: "string" },
+			expect(s.fields["Labels"]).toMatchObject({
+				type: "array",
+				item: { type: "string" },
 			});
 		}
 	});

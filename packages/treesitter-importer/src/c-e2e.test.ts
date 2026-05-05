@@ -1,6 +1,6 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
-import { SchemaAnalyzer, scope, binary } from "schema-pop";
+import { SchemaAnalyzer, scope, binary } from "./ir";
 import { parseSource } from "./parser";
 import { walkCFile } from "./walk-c";
 import { walkCppFile } from "./walk-cpp";

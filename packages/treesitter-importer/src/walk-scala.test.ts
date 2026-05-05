@@ -12,13 +12,13 @@ describe("scala importer", () => {
 		const r = await ir(`
             case class Telemetry(uptimeMs: Int, status: String)
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["uptimeMs", "status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i32" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["uptimeMs", "status"]);
+			expect(s.fields["uptimeMs"]).toMatchObject({ type: "number", binaryType: "i32" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});
 
@@ -29,16 +29,16 @@ describe("scala importer", () => {
                 var note: Option[String] = None
             }
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i32" },
+		const s = r.items["Config"]!;
+		if (s.type === "object") {
+			expect(s.fields["items"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i32" },
 			});
-			expect(s.fields[1]!.type).toEqual({
-				kind: "optional",
-				inner: { kind: "string" },
+			expect(s.fields["note"]).toMatchObject({
+				type: "string",
 			});
+			expect((s.fields["note"] as any).required).toBe(false);
 		}
 	});
 });

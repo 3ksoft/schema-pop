@@ -1,6 +1,6 @@
 import type { Tree } from "web-tree-sitter";
-import { walkCLike, type WalkCOptions } from "./walk-c";
-import type { SchemaPopIR } from "schema-pop";
+import { CImporter, type WalkCOptions } from "./walk-c";
+import type { WalkResult } from "./toolkit";
 
 /**
  * tree-sitter-cpp walker. Reuses the C walker with `allowClass: true` so
@@ -18,6 +18,7 @@ export function walkCppFile(
 	tree: Tree,
 	sourcePath: string,
 	opts: WalkCOptions = {},
-): SchemaPopIR {
-	return walkCLike(tree, sourcePath, { allowClass: true, ...opts });
+): WalkResult {
+	const importer = new CImporter(sourcePath, { ...opts, allowClass: true });
+	return importer.walkTree(tree);
 }

@@ -15,12 +15,12 @@ describe("kotlin importer", () => {
                 var status: String
             )
         `);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["uptimeMs", "status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i32" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["uptimeMs", "status"]);
+			expect(s.fields["uptimeMs"]).toMatchObject({ type: "number", binaryType: "i32" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});
 
@@ -31,15 +31,16 @@ describe("kotlin importer", () => {
                 var isActive: Boolean = false
             }
         `);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["id", "isActive"]);
-			expect(s.fields[0]!.type).toEqual({
-				kind: "optional",
-				inner: { kind: "primitive", name: "i64" },
+		const s = r.items["Config"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["id", "isActive"]);
+			expect((s.fields["id"] as any).required).toBe(false);
+			expect(s.fields["id"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
 			});
-			expect(s.fields[1]!.type).toEqual({ kind: "primitive", name: "bool" });
+			expect(s.fields["isActive"]).toMatchObject({ type: "boolean", binaryType: "bool" });
 		}
 	});
 
@@ -51,29 +52,29 @@ describe("kotlin importer", () => {
                 val counts: IntArray
             )
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.type).toEqual({
-				kind: "array",
-				item: { kind: "string" },
+		const s = r.items["Matrix"]!;
+		if (s.type === "object") {
+			expect(s.fields["tags"]).toMatchObject({
+				type: "array",
+				item: { type: "string" },
 			});
-			expect(s.fields[1]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i8" },
+			expect(s.fields["bytes"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i8" },
 			});
-			expect(s.fields[2]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i32" },
+			expect(s.fields["counts"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i32" },
 			});
 		}
 	});
 
 	test("enum class", async () => {
 		const r = await ir(`enum class Status { Idle, Active }`);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual(["Idle", "Active"]);
+		const e = r.items["Status"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual(["Idle", "Active"]);
 		}
 	});
 
@@ -85,10 +86,10 @@ describe("kotlin importer", () => {
                 val publicValue: Int = 2
             }
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["publicValue"]);
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Visible"]!;
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["publicValue"]);
 		}
 	});
 });

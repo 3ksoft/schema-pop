@@ -16,22 +16,21 @@ describe("go importer", () => {
                 hidden int
             }
         `);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["Uptime", "Status"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i64" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["Uptime", "Status"]);
+			expect(s.fields["Uptime"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["Status"]).toMatchObject({ type: "string" });
 		}
 	});
 
 	test("alias type", async () => {
 		const r = await ir(`type DeviceId uint32`);
-		const a = r.items[0]!;
-		expect(a.kind).toBe("alias");
-		if (a.kind === "alias") {
-			expect(a.name).toBe("DeviceId");
-			expect(a.type).toEqual({ kind: "primitive", name: "u32" });
+		const a = r.items["DeviceId"]!;
+		expect(a.type).toBe("number");
+		if (a.type === "number") {
+			expect(a.binaryType).toBe("u32");
 		}
 	});
 
@@ -43,21 +42,22 @@ describe("go importer", () => {
                 Ref *Config
             }
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "i64" },
+		const s = r.items["Config"]!;
+		if (s.type === "object") {
+			expect(s.fields["Items"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "i64" },
 			});
-			expect(s.fields[1]!.type).toEqual({
-				kind: "array",
-				item: { kind: "primitive", name: "u8" },
-				exactLength: 16,
+			expect(s.fields["Matrix"]).toMatchObject({
+				type: "array",
+				item: { type: "number", binaryType: "u8" },
+				minItems: 16,
 			});
-			expect(s.fields[2]!.type).toEqual({
-				kind: "optional",
-				inner: { kind: "ref", name: "Config" },
+			expect(s.fields["Ref"]).toMatchObject({
+				type: "link",
+				target: "Config",
 			});
+			expect((s.fields["Ref"] as any).required).toBe(false);
 		}
 	});
 });

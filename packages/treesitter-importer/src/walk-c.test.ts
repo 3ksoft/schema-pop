@@ -2,7 +2,6 @@
 import { describe, expect, test } from "bun:test";
 import { parseSource } from "./parser";
 import { walkCFile } from "./walk-c";
-import { emitArktypeScope } from "./emit";
 
 async function ir(src: string) {
 	const tree = await parseSource("c", src);
@@ -18,20 +17,18 @@ describe("c importer — IR extraction", () => {
                 uint8_t flags;
             } Battery;
         `);
-		expect(r.items).toHaveLength(1);
-		const it = r.items[0]!;
-		if (it.kind !== "struct") throw new Error();
-		expect(it.name).toBe("Battery");
-		expect(it.fields.map((f) => f.name)).toEqual([
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const it = r.items["Battery"]!;
+		expect(it.type).toBe("object");
+		if (it.type !== "object") throw new Error();
+		expect(Object.keys(it.fields)).toEqual([
 			"voltage_mv",
 			"current_ma",
 			"flags",
 		]);
-		expect(it.fields.map((f) => (f.type as any).name)).toEqual([
-			"u32",
-			"i32",
-			"u8",
-		]);
+		expect((it.fields["voltage_mv"] as any).binaryType).toBe("u32");
+		expect((it.fields["current_ma"] as any).binaryType).toBe("i32");
+		expect((it.fields["flags"] as any).binaryType).toBe("u8");
 	});
 
 	test("named struct (without typedef)", async () => {
@@ -41,10 +38,10 @@ describe("c importer — IR extraction", () => {
                 uint8_t channel;
             };
         `);
-		const it = r.items[0]!;
-		if (it.kind !== "struct") throw new Error();
-		expect(it.name).toBe("RawFrame");
-		expect(it.fields).toHaveLength(2);
+		const it = r.items["RawFrame"]!;
+		expect(it.type).toBe("object");
+		if (it.type !== "object") throw new Error();
+		expect(Object.keys(it.fields)).toHaveLength(2);
 	});
 
 	test("typedef enum", async () => {
@@ -55,10 +52,10 @@ describe("c importer — IR extraction", () => {
                 DS_ERROR
             } DeviceStatus;
         `);
-		const it = r.items[0]!;
-		if (it.kind !== "enum") throw new Error();
-		expect(it.name).toBe("DeviceStatus");
-		expect(it.variants.map((v) => v.name)).toEqual([
+		const it = r.items["DeviceStatus"]!;
+		expect(it.type).toBe("enum");
+		if (it.type !== "enum") throw new Error();
+		expect(it.options).toEqual([
 			"DS_IDLE",
 			"DS_ACTIVE",
 			"DS_ERROR",
@@ -67,10 +64,10 @@ describe("c importer — IR extraction", () => {
 
 	test("typedef alias to stdint primitive", async () => {
 		const r = await ir(`typedef uint32_t DeviceId;`);
-		const it = r.items[0]!;
-		if (it.kind !== "alias") throw new Error();
-		expect(it.name).toBe("DeviceId");
-		expect(it.type).toEqual({ kind: "primitive", name: "u32" });
+		const it = r.items["DeviceId"]!;
+		expect(it.type).toBe("number");
+		if (it.type !== "number") throw new Error();
+		expect(it.binaryType).toBe("u32");
 	});
 
 	test("fixed array field", async () => {
@@ -79,13 +76,14 @@ describe("c importer — IR extraction", () => {
                 uint8_t bytes[16];
             } Serial;
         `);
-		const it = r.items[0]!;
-		if (it.kind !== "struct") throw new Error();
-		expect(it.fields[0]!.type).toEqual({
-			kind: "array",
-			item: { kind: "primitive", name: "u8" },
-			exactLength: 16,
-		});
+		const it = r.items["Serial"]!;
+		expect(it.type).toBe("object");
+		if (it.type !== "object") throw new Error();
+		const arr = it.fields["bytes"] as any;
+		expect(arr.type).toBe("array");
+		expect(arr.item).toMatchObject({ type: "number", binaryType: "u8" });
+		expect(arr.minItems).toBe(16);
+		expect(arr.maxItems).toBe(16);
 	});
 
 	test("references between user types", async () => {
@@ -97,11 +95,10 @@ describe("c importer — IR extraction", () => {
                 Inner inner;
             } Outer;
         `);
-		const outer = r.items.find(
-			(i) => i.kind === "struct" && i.name === "Outer",
-		);
-		if (!outer || outer.kind !== "struct") throw new Error();
-		expect(outer.fields[0]!.type).toEqual({ kind: "ref", name: "Inner" });
+		const outer = r.items["Outer"];
+		expect(outer).toBeDefined();
+		if (outer?.type !== "object") throw new Error();
+		expect(outer.fields["inner"]).toMatchObject({ type: "link", target: "Inner" });
 	});
 
 	test("plain unambiguous primitives (float / double / bool / char)", async () => {
@@ -113,14 +110,13 @@ describe("c importer — IR extraction", () => {
                 char d;
             } Mix;
         `);
-		const it = r.items[0]!;
-		if (it.kind !== "struct") throw new Error();
-		expect(it.fields.map((f) => (f.type as any).name)).toEqual([
-			"f32",
-			"f64",
-			"bool",
-			"u8",
-		]);
+		const it = r.items["Mix"]!;
+		expect(it.type).toBe("object");
+		if (it.type !== "object") throw new Error();
+		expect((it.fields["a"] as any).binaryType).toBe("f32");
+		expect((it.fields["b"] as any).binaryType).toBe("f64");
+		expect((it.fields["c"] as any).binaryType).toBe("bool");
+		expect((it.fields["d"] as any).binaryType).toBe("u8");
 	});
 
 	test("function pointer / pointer / bitfield are skipped", async () => {
@@ -131,9 +127,10 @@ describe("c importer — IR extraction", () => {
                 int *next;
             } Quirky;
         `);
-		const it = r.items[0]!;
-		if (it.kind !== "struct") throw new Error();
-		expect(it.fields).toHaveLength(0);
+		const it = r.items["Quirky"]!;
+		expect(it.type).toBe("object");
+		if (it.type !== "object") throw new Error();
+		expect(Object.keys(it.fields)).toHaveLength(0);
 		expect(r.skipped.length).toBeGreaterThan(0);
 	});
 
@@ -145,22 +142,10 @@ describe("c importer — IR extraction", () => {
                 uint32_t voltage_mv;
             } Battery;
         `);
-		const it = r.items[0]!;
-		if (it.kind !== "struct") throw new Error();
+		const it = r.items["Battery"]!;
+		expect(it.type).toBe("object");
+		if (it.type !== "object") throw new Error();
 		expect(it.description).toContain("Battery payload");
-		expect(it.fields[0]!.description).toContain("Voltage");
-	});
-
-	test("end-to-end emit", async () => {
-		const r = await ir(`
-            typedef struct {
-                uint32_t voltage_mv;
-                uint8_t flags;
-            } Battery;
-        `);
-		const out = emitArktypeScope(r);
-		expect(out).toContain("Battery: {");
-		expect(out).toContain('voltage_mv: "u32"');
-		expect(out).toContain('flags: "u8"');
+		expect(it.fields["voltage_mv"]!.description).toContain("Voltage");
 	});
 });

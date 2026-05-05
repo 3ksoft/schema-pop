@@ -16,18 +16,18 @@ describe("objc importer", () => {
             @property (assign) BOOL isActive;
             @end
         `);
-		expect(r.items).toHaveLength(1);
-		const s = r.items[0]!;
-		expect(s.kind).toBe("struct");
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual([
+		expect(Object.keys(r.items)).toHaveLength(1);
+		const s = r.items["Telemetry"]!;
+		expect(s.type).toBe("object");
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual([
 				"uptime_ms",
 				"status",
 				"isActive",
 			]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i64" });
-			expect(s.fields[1]!.type).toEqual({ kind: "string" });
-			expect(s.fields[2]!.type).toEqual({ kind: "primitive", name: "bool" });
+			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["status"]).toMatchObject({ type: "string" });
+			expect(s.fields["isActive"]).toMatchObject({ type: "boolean", binaryType: "bool" });
 		}
 	});
 
@@ -38,10 +38,10 @@ describe("objc importer", () => {
                 float scale;
             };
         `);
-		const s = r.items[0]!;
-		if (s.kind === "struct") {
-			expect(s.fields.map((f) => f.name)).toEqual(["length", "scale"]);
-			expect(s.fields[0]!.type).toEqual({ kind: "primitive", name: "i32" });
+		const s = r.items["RawFrame"]!;
+		if (s.type === "object") {
+			expect(Object.keys(s.fields)).toEqual(["length", "scale"]);
+			expect(s.fields["length"]).toMatchObject({ type: "number", binaryType: "i32" });
 		}
 	});
 
@@ -52,10 +52,10 @@ describe("objc importer", () => {
                 StatusActive
             };
         `);
-		const e = r.items[0]!;
-		expect(e.kind).toBe("enum");
-		if (e.kind === "enum") {
-			expect(e.variants.map((v) => v.name)).toEqual([
+		const e = r.items["Status"]!;
+		expect(e.type).toBe("enum");
+		if (e.type === "enum") {
+			expect(e.options).toEqual([
 				"StatusIdle",
 				"StatusActive",
 			]);
@@ -70,10 +70,10 @@ describe("objc importer", () => {
             @property (nonatomic) NSInteger deviceId;
             @end
         `);
-		const s = r.items[0]!;
+		const s = r.items["Device"]!;
 		expect(s.description).toBe("Device model");
-		if (s.kind === "struct") {
-			expect(s.fields[0]!.description).toBe("Unique identifier");
+		if (s.type === "object") {
+			expect(s.fields["deviceId"]!.description).toBe("Unique identifier");
 		}
 	});
 });

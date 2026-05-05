@@ -1,4 +1,4 @@
-import type { IRItem, IRType } from "schema-pop";
+import type { IRItem, IRType } from "./ir";
 
 /**
  * Names schema-pop's `binary` + `bitwise` scopes always provide, plus
