@@ -46,10 +46,7 @@ export class ObjcImporter extends BaseImporter {
 		}
 	}
 
-	private handleInterface(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleInterface(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "identifier");
@@ -110,13 +107,14 @@ export class ObjcImporter extends BaseImporter {
 			this.docs.clear();
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
-	private handleStruct(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleStruct(node: TSNode, description: string | undefined): void {
 		const nameNode = node.childForFieldName("name");
 		const name = nameNode?.text;
 		if (!name) return;
@@ -139,13 +137,14 @@ export class ObjcImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
-	private handleEnum(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleEnum(node: TSNode, description: string | undefined): void {
 		const nameNode = node.childForFieldName("name");
 		const name = nameNode?.text;
 		if (!name) return;
@@ -166,7 +165,11 @@ export class ObjcImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
 	private parseObjcType(node: TSNode): PopType {
@@ -180,12 +183,16 @@ export class ObjcImporter extends BaseImporter {
 			if (text === "NSString") return { type: "string" } as PopType;
 			const prim = OBJC_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 
 			if (text === "NSArray" || text === "NSMutableArray") {
-				return { type: "array", item: { type: "any", originalType: "id" } } as PopType;
+				return {
+					type: "array",
+					item: { type: "any", originalType: "id" },
+				} as PopType;
 			}
 
 			return { type: "link", target: text } as PopType;
@@ -197,9 +204,16 @@ export class ObjcImporter extends BaseImporter {
 				const args = node.childForFieldName("type_arguments");
 				if (args && args.namedChildren.length > 0) {
 					const inner = args.namedChildren[0];
-					if (inner) return { type: "array", item: this.parseObjcType(inner) } as PopType;
+					if (inner)
+						return {
+							type: "array",
+							item: this.parseObjcType(inner),
+						} as PopType;
 				}
-				return { type: "array", item: { type: "any", originalType: "id" } } as PopType;
+				return {
+					type: "array",
+					item: { type: "any", originalType: "id" },
+				} as PopType;
 			}
 		}
 

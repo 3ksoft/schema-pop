@@ -19,7 +19,10 @@ class Telemetry:
 		expect(s.type).toBe("object");
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["uptime_ms", "status"]);
-			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["uptime_ms"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
+			});
 			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});
@@ -34,7 +37,10 @@ class Telemetry:
 		const s = r.items["Telemetry"]!;
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["uptime_ms", "status"]);
-			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["uptime_ms"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
+			});
 		}
 	});
 

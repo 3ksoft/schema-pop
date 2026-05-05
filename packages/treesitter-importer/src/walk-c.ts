@@ -146,8 +146,7 @@ export class CImporter extends BaseImporter {
 				const nameNode = child.childForFieldName("name");
 				const body = child.childForFieldName("body");
 				const ns = nameNode?.text ?? "anon";
-				if (body)
-					this.visit(body, scopePrefix ? `${scopePrefix}::${ns}` : ns);
+				if (body) this.visit(body, scopePrefix ? `${scopePrefix}::${ns}` : ns);
 			} else if (this.allowClass && child.type === "alias_declaration") {
 				const nameNode = child.childForFieldName("name");
 				const typeNode = child.childForFieldName("type");
@@ -171,7 +170,7 @@ export class CImporter extends BaseImporter {
 			"primitive_type",
 			"sized_type_specifier",
 			"type_identifier",
-	]);
+		]);
 		const decl = findFirstChild(node, [
 			"type_identifier",
 			"identifier",
@@ -205,7 +204,12 @@ export class CImporter extends BaseImporter {
 			innerType.type === "struct_specifier" ||
 			(this.allowClass && innerType.type === "class_specifier")
 		) {
-			this.handleStructSpecifier(innerType, aliasName, description, scopePrefix);
+			this.handleStructSpecifier(
+				innerType,
+				aliasName,
+				description,
+				scopePrefix,
+			);
 		} else if (innerType.type === "union_specifier") {
 			this.handleUnionSpecifier(innerType, aliasName);
 		} else if (innerType.type === "enum_specifier") {
@@ -224,8 +228,7 @@ export class CImporter extends BaseImporter {
 
 		const fnDecl = this.findNestedFunctionDeclarator(node);
 		if (fnDecl) {
-			const name = fnDecl.childForFieldName("declarator")?.text ?? "<anon>";
-			this.skip(name, "functions are not supported in fields.ts yet");
+			this.handleFunctionPrototype(node, fnDecl, description, scopePrefix);
 			return;
 		}
 
@@ -256,6 +259,71 @@ export class CImporter extends BaseImporter {
 			}
 		}
 		return null;
+	}
+
+	private handleFunctionPrototype(
+		declNode: TSNode,
+		fnDecl: TSNode,
+		description: string | undefined,
+		scopePrefix: string,
+	): void {
+		const nameNode = fnDecl.childForFieldName("declarator");
+		const name = nameNode?.text;
+		if (!name || /[*&]/.test(name)) {
+			this.skip(name ?? "<anon>", "function pointer / complex declarator");
+			return;
+		}
+
+		const qName = scopePrefix ? `${scopePrefix}::${name}` : name;
+		const returnTypeNode = declNode.childForFieldName("type");
+		let returns: PopType;
+
+		if (returnTypeNode) {
+			if (returnTypeNode.text === "void") {
+				returns = { type: "unit" } as PopType;
+			} else {
+				returns = this.parseCType(returnTypeNode);
+			}
+		} else {
+			returns = { type: "unit" } as PopType;
+		}
+
+		const params = fnDecl.childForFieldName("parameters");
+		const args: any[] = [];
+		if (params) {
+			for (const p of params.namedChildren) {
+				if (!p) continue;
+				if (p.type !== "parameter_declaration") continue;
+				const ptype = p.childForFieldName("type");
+				const pdecl = p.childForFieldName("declarator");
+				if (!ptype) continue;
+				let argName: string | undefined;
+				if (pdecl?.type === "identifier") argName = pdecl.text;
+				else if (pdecl?.type === "pointer_declarator") {
+					const inner = pdecl.childForFieldName("declarator");
+					if (inner?.type === "identifier") argName = inner.text;
+				}
+				args.push({
+					...(argName ? { name: argName } : {}),
+					type:
+						ptype.text === "void" ? { type: "unit" } : this.parseCType(ptype),
+				});
+			}
+		}
+
+		if (args.length === 1 && args[0]!.type.type === "unit" && !args[0]!.name) {
+			args.length = 0;
+		}
+
+		this.addItem(
+			qName,
+			{
+				type: "function",
+				args,
+				returns,
+			} as PopType,
+			description,
+		);
 	}
 
 	private handleStructSpecifier(
@@ -309,7 +377,11 @@ export class CImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(qName, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			qName,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
 	private handleEnumSpecifier(
@@ -332,13 +404,14 @@ export class CImporter extends BaseImporter {
 			options.push(vname);
 		}
 
-		this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
-	private handleUnionSpecifier(
-		node: TSNode,
-		typedefName: string | null,
-	): void {
+	private handleUnionSpecifier(node: TSNode, typedefName: string | null): void {
 		const tagName = node.childForFieldName("name")?.text;
 		const name = typedefName ?? tagName;
 		if (!name) return;
@@ -394,7 +467,12 @@ export class CImporter extends BaseImporter {
 		if (inner.type === "field_identifier" || inner.type === "identifier") {
 			return {
 				name: inner.text,
-				type: { type: "array", item: baseType, minItems: len, maxItems: len } as PopType,
+				type: {
+					type: "array",
+					item: baseType,
+					minItems: len,
+					maxItems: len,
+				} as PopType,
 			};
 		}
 
@@ -403,7 +481,12 @@ export class CImporter extends BaseImporter {
 			if (!sub) return null;
 			return {
 				name: sub.name,
-				type: { type: "array", item: sub.type, minItems: len, maxItems: len } as PopType,
+				type: {
+					type: "array",
+					item: sub.type,
+					minItems: len,
+					maxItems: len,
+				} as PopType,
 			};
 		}
 
@@ -427,7 +510,8 @@ export class CImporter extends BaseImporter {
 				const text = node.text;
 				const prim = resolveTextToPrimitive(text);
 				if (prim) {
-					if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+					if (prim === "bool")
+						return { type: "boolean", binaryType: "bool" } as PopType;
 					return { type: "number", binaryType: prim } as PopType;
 				}
 				return { type: "any", originalType: text } as PopType;
@@ -436,7 +520,8 @@ export class CImporter extends BaseImporter {
 				const text = node.text;
 				const prim = resolveTextToPrimitive(text);
 				if (prim) {
-					if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+					if (prim === "bool")
+						return { type: "boolean", binaryType: "bool" } as PopType;
 					return { type: "number", binaryType: prim } as PopType;
 				}
 				return { type: "link", target: text } as PopType;

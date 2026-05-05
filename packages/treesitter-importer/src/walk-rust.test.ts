@@ -78,11 +78,7 @@ describe("rust importer — IR extraction", () => {
 		const it = r.items["Status"]!;
 		expect(it.type).toBe("enum");
 		if (it.type !== "enum") return;
-		expect(it.options).toEqual([
-			"Idle",
-			"Active",
-			"Suspended",
-		]);
+		expect(it.options).toEqual(["Idle", "Active", "Suspended"]);
 	});
 
 	test("type alias", async () => {
@@ -104,7 +100,9 @@ describe("rust importer — IR extraction", () => {
 		const it = r.items["Battery"]!;
 		if (it.type !== "object") throw new Error();
 		expect(it.description).toContain("Battery info packet");
-		expect(it.fields["voltage_mv"]!.description).toContain("Voltage in millivolts");
+		expect(it.fields["voltage_mv"]!.description).toContain(
+			"Voltage in millivolts",
+		);
 	});
 
 	test("generic struct → skipped with reason", async () => {
@@ -122,6 +120,9 @@ describe("rust importer — IR extraction", () => {
         `);
 		const outer = r.items["Outer"];
 		if (!outer || outer.type !== "object") throw new Error();
-		expect(outer.fields["inner"]).toMatchObject({ type: "link", target: "Inner" });
+		expect(outer.fields["inner"]).toMatchObject({
+			type: "link",
+			target: "Inner",
+		});
 	});
 });

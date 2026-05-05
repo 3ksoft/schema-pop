@@ -21,7 +21,10 @@ describe("dart importer", () => {
 		expect(s.type).toBe("object");
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["uptimeMs", "status"]);
-			expect(s.fields["uptimeMs"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["uptimeMs"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
+			});
 			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});

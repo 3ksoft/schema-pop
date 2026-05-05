@@ -22,10 +22,7 @@ export class DartImporter extends BaseImporter {
 		for (const child of node.namedChildren) {
 			if (!child) continue;
 
-			if (
-				child.type === "documentation_comment" ||
-				child.type === "comment"
-			) {
+			if (child.type === "documentation_comment" || child.type === "comment") {
 				this.docs.addCommentNode(child.text);
 				continue;
 			}
@@ -46,10 +43,7 @@ export class DartImporter extends BaseImporter {
 		return !name.startsWith("_");
 	}
 
-	private handleClass(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleClass(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "identifier");
@@ -107,13 +101,14 @@ export class DartImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
-	private handleEnum(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleEnum(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "identifier");
@@ -144,7 +139,11 @@ export class DartImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
 	private parseDartTypeFromParts(
@@ -169,7 +168,8 @@ export class DartImporter extends BaseImporter {
 			} else {
 				const prim = DART_PRIMITIVES[name];
 				if (prim) {
-					if (prim === "bool") base = { type: "boolean", binaryType: "bool" } as PopType;
+					if (prim === "bool")
+						base = { type: "boolean", binaryType: "bool" } as PopType;
 					else base = { type: "number", binaryType: prim } as PopType;
 				} else {
 					base = { type: "link", target: name } as PopType;

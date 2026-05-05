@@ -55,11 +55,7 @@ describe("c importer — IR extraction", () => {
 		const it = r.items["DeviceStatus"]!;
 		expect(it.type).toBe("enum");
 		if (it.type !== "enum") throw new Error();
-		expect(it.options).toEqual([
-			"DS_IDLE",
-			"DS_ACTIVE",
-			"DS_ERROR",
-		]);
+		expect(it.options).toEqual(["DS_IDLE", "DS_ACTIVE", "DS_ERROR"]);
 	});
 
 	test("typedef alias to stdint primitive", async () => {
@@ -98,7 +94,10 @@ describe("c importer — IR extraction", () => {
 		const outer = r.items["Outer"];
 		expect(outer).toBeDefined();
 		if (outer?.type !== "object") throw new Error();
-		expect(outer.fields["inner"]).toMatchObject({ type: "link", target: "Inner" });
+		expect(outer.fields["inner"]).toMatchObject({
+			type: "link",
+			target: "Inner",
+		});
 	});
 
 	test("plain unambiguous primitives (float / double / bool / char)", async () => {

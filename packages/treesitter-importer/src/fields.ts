@@ -108,10 +108,29 @@ export const $ = scope({
 		variants: "PopType[]",
 	},
 
+	FnArg: {
+		"name?": "string",
+		type: "PopType",
+		"description?": "string",
+	},
+
+	Fn: {
+		"...": "Base",
+		type: "'function'",
+		args: "FnArg[]",
+		returns: "PopType",
+		"abi?": "string",
+	},
+
+	Unit: {
+		"...": "Base",
+		type: "'unit'",
+	},
+
 	SchemaRef: { $ref: "string" },
 	PopSchema: "Record<string, PopType> | SchemaRef",
 	PopType:
-		"String | Text | Number | Boolean | Enum | Array | Object | Any | Link | Union",
+		"String | Text | Number | Boolean | Enum | Array | Object | Any | Link | Union | Fn | Unit",
 });
 
 export const {
@@ -128,6 +147,9 @@ export const {
 	Any,
 	Link,
 	Union,
+	FnArg,
+	Fn,
+	Unit,
 	SchemaRef,
 	PopSchema,
 	PopType,
@@ -146,6 +168,9 @@ export type Object = typeof Object.infer;
 export type Any = typeof Any.infer;
 export type Link = typeof Link.infer;
 export type Union = typeof Union.infer;
+export type FnArg = typeof FnArg.infer;
+export type Fn = typeof Fn.infer;
+export type Unit = typeof Unit.infer;
 export type SchemaRef = typeof SchemaRef.infer;
 export type PopSchema = typeof PopSchema.infer;
 export type PopType = typeof PopType.infer;

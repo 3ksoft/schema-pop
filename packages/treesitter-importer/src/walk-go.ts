@@ -112,7 +112,11 @@ export class GoImporter extends BaseImporter {
 								}
 								this.docs.clear();
 							}
-							this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+							this.addItem(
+								name,
+								{ type: "object", typeString: name, fields } as PopType,
+								description,
+							);
 						} else if (typeNode.type !== "interface_type") {
 							this.addItem(name, this.parseGoType(typeNode), description);
 						}
@@ -133,14 +137,17 @@ export class GoImporter extends BaseImporter {
 			if (node.text === "string") return { type: "string" } as PopType;
 			const prim = GO_PRIMITIVES[node.text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 			return { type: "link", target: node.text } as PopType;
 		}
 		if (node.type === "pointer_type") {
 			const inner = node.namedChildren[0];
-			const innerType = inner ? this.parseGoType(inner) : { type: "any", originalType: "any" } as PopType;
+			const innerType = inner
+				? this.parseGoType(inner)
+				: ({ type: "any", originalType: "any" } as PopType);
 			(innerType as any).required = false;
 			return innerType;
 		}
@@ -148,13 +155,17 @@ export class GoImporter extends BaseImporter {
 			const inner = node.childForFieldName("element") || node.namedChildren[0];
 			return {
 				type: "array",
-				item: inner ? this.parseGoType(inner) : { type: "any", originalType: "any" },
+				item: inner
+					? this.parseGoType(inner)
+					: { type: "any", originalType: "any" },
 			} as PopType;
 		}
 		if (node.type === "array_type") {
 			const lenNode = node.childForFieldName("length");
 			const elNode = node.childForFieldName("element");
-			const item = elNode ? this.parseGoType(elNode) : { type: "any", originalType: "any" } as PopType;
+			const item = elNode
+				? this.parseGoType(elNode)
+				: ({ type: "any", originalType: "any" } as PopType);
 			const len = lenNode ? parseInt(lenNode.text, 10) : NaN;
 			if (!isNaN(len)) {
 				return { type: "array", item, minItems: len, maxItems: len } as PopType;
@@ -164,7 +175,8 @@ export class GoImporter extends BaseImporter {
 		if (node.type === "qualified_type") {
 			const pkg = node.childForFieldName("package")?.text;
 			const name = node.childForFieldName("name")?.text;
-			if (pkg && name) return { type: "link", target: `${pkg}.${name}` } as PopType;
+			if (pkg && name)
+				return { type: "link", target: `${pkg}.${name}` } as PopType;
 		}
 		return { type: "any", originalType: node.text } as PopType;
 	}

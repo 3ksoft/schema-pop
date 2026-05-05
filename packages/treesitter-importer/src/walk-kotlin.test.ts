@@ -19,7 +19,10 @@ describe("kotlin importer", () => {
 		expect(s.type).toBe("object");
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["uptimeMs", "status"]);
-			expect(s.fields["uptimeMs"]).toMatchObject({ type: "number", binaryType: "i32" });
+			expect(s.fields["uptimeMs"]).toMatchObject({
+				type: "number",
+				binaryType: "i32",
+			});
 			expect(s.fields["status"]).toMatchObject({ type: "string" });
 		}
 	});
@@ -40,7 +43,10 @@ describe("kotlin importer", () => {
 				type: "number",
 				binaryType: "i64",
 			});
-			expect(s.fields["isActive"]).toMatchObject({ type: "boolean", binaryType: "bool" });
+			expect(s.fields["isActive"]).toMatchObject({
+				type: "boolean",
+				binaryType: "bool",
+			});
 		}
 	});
 

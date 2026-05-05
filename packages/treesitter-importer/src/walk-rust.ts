@@ -58,18 +58,15 @@ export class RustImporter extends BaseImporter {
 				child.type === "function_item" ||
 				child.type === "function_signature_item"
 			) {
-				const nameNode = child.childForFieldName("name");
-				const name = nameNode?.text ?? "<anon>";
-				this.skip(name, "functions are not supported in fields.ts yet");
+				this.handleFunction(child, description, scopePrefix);
 			} else if (child.type === "foreign_mod_item") {
+				const abi = this.findExternAbi(child);
 				const body = child.childForFieldName("body");
 				if (body) {
 					for (const fn of body.namedChildren) {
 						if (!fn) continue;
 						if (fn.type !== "function_signature_item") continue;
-						const nameNode = fn.childForFieldName("name");
-						const name = nameNode?.text ?? "<anon>";
-						this.skip(name, "functions are not supported in fields.ts yet");
+						this.handleFunction(fn, undefined, scopePrefix, abi);
 					}
 				}
 			} else if (child.type === "mod_item") {
@@ -122,7 +119,11 @@ export class RustImporter extends BaseImporter {
 
 		const body = node.childForFieldName("body");
 		if (!body) {
-			this.addItem(name, { type: "object", typeString: name, fields: {} } as PopType, description);
+			this.addItem(
+				name,
+				{ type: "object", typeString: name, fields: {} } as PopType,
+				description,
+			);
 			return;
 		}
 		if (body.type !== "field_declaration_list") {
@@ -145,14 +146,18 @@ export class RustImporter extends BaseImporter {
 			const ftypeNode = c.childForFieldName("type");
 			const fname = fnameNode?.text;
 			if (!fname || !ftypeNode) continue;
-			
+
 			const t = this.parseRustType(ftypeNode);
 			const fieldDoc = this.docs.consume();
 			if (fieldDoc) t.description = fieldDoc;
 			fields[fname] = t;
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
 	private handleEnum(
@@ -194,18 +199,28 @@ export class RustImporter extends BaseImporter {
 			const vnameNode = c.childForFieldName("name");
 			const vname = vnameNode?.text;
 			if (!vname) continue;
-			
+
 			const vbody = c.childForFieldName("body");
 			const vDoc = this.docs.consume();
-			
+
 			if (!vbody) {
-				variants.push({ type: "any", originalType: "unit", label: vname, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "any",
+					originalType: "unit",
+					label: vname,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 				options.push(vname);
 				continue;
 			}
 			isSimpleEnum = false;
 			if (vbody.type === "ordered_field_declaration_list") {
-				variants.push({ type: "any", originalType: "tuple", label: vname, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "any",
+					originalType: "tuple",
+					label: vname,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 			} else if (vbody.type === "field_declaration_list") {
 				const fields: Record<string, PopType> = {};
 				for (const f of vbody.namedChildren) {
@@ -216,17 +231,116 @@ export class RustImporter extends BaseImporter {
 					if (!fname || !ftypeNode) continue;
 					fields[fname] = this.parseRustType(ftypeNode);
 				}
-				variants.push({ type: "object", typeString: vname, label: vname, fields, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "object",
+					typeString: vname,
+					label: vname,
+					fields,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 			} else {
-				variants.push({ type: "any", originalType: "unit", label: vname, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "any",
+					originalType: "unit",
+					label: vname,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 			}
 		}
 
 		if (isSimpleEnum) {
-			this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+			this.addItem(
+				name,
+				{ type: "enum", typeString: name, options } as PopType,
+				description,
+			);
 		} else {
 			this.addItem(name, { type: "union", variants } as PopType, description);
 		}
+	}
+
+	private findExternAbi(node: TSNode): string | undefined {
+		function walk(n: TSNode): string | undefined {
+			if (n.type === "extern_modifier") {
+				for (const cc of n.namedChildren) {
+					if (cc?.type === "string_literal") {
+						return cc.text.replace(/^"|"$/g, "");
+					}
+				}
+				return "C";
+			}
+			for (const c of n.namedChildren) {
+				if (!c) continue;
+				if (
+					c.type === "function_modifiers" ||
+					c.type === "extern_modifier" ||
+					c.type === "foreign_mod_item"
+				) {
+					const r = walk(c);
+					if (r) return r;
+				}
+			}
+			return undefined;
+		}
+		return walk(node);
+	}
+
+	private handleFunction(
+		node: TSNode,
+		description: string | undefined,
+		scopePrefix: string,
+		overrideAbi?: string,
+	): void {
+		const nameNode = node.childForFieldName("name");
+		const name = nameNode?.text;
+		if (!name) {
+			this.skip("<anon>", "no name");
+			return;
+		}
+		const qName = scopePrefix ? `${scopePrefix}::${name}` : name;
+
+		if (node.childForFieldName("type_parameters")) {
+			this.skip(qName, "generic function");
+			return;
+		}
+
+		const abi = overrideAbi ?? this.findExternAbi(node);
+
+		const params = node.childForFieldName("parameters");
+		const args: any[] = [];
+		if (params) {
+			for (const p of params.namedChildren) {
+				if (!p) continue;
+				if (p.type !== "parameter") continue;
+				const pNameNode = p.childForFieldName("pattern");
+				const typeNode = p.childForFieldName("type");
+				if (!typeNode) continue;
+				const argName =
+					pNameNode && pNameNode.type === "identifier"
+						? pNameNode.text
+						: undefined;
+				args.push({
+					...(argName ? { name: argName } : {}),
+					type: this.parseRustType(typeNode),
+				});
+			}
+		}
+
+		const returnTypeNode = node.childForFieldName("return_type");
+		const returns: PopType = returnTypeNode
+			? this.parseRustType(returnTypeNode)
+			: ({ type: "unit" } as PopType);
+
+		this.addItem(
+			qName,
+			{
+				type: "function",
+				args,
+				returns,
+				...(abi ? { abi } : {}),
+			} as PopType,
+			description,
+		);
 	}
 
 	private handleAlias(
@@ -263,7 +377,8 @@ export class RustImporter extends BaseImporter {
 				const n = node.text;
 				const mapped = RUST_PRIMITIVES[n];
 				if (mapped) {
-					if (mapped === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+					if (mapped === "bool")
+						return { type: "boolean", binaryType: "bool" } as PopType;
 					return { type: "number", binaryType: mapped } as PopType;
 				}
 				return { type: "any", originalType: n } as PopType;
@@ -300,7 +415,10 @@ export class RustImporter extends BaseImporter {
 					return inner;
 				}
 				if (baseName === "Vec" && args.length === 1) {
-					return { type: "array", item: this.parseRustType(args[0]!) } as PopType;
+					return {
+						type: "array",
+						item: this.parseRustType(args[0]!),
+					} as PopType;
 				}
 				return { type: "any", originalType: node.text } as PopType;
 			}

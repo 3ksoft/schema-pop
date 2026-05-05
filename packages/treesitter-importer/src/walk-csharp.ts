@@ -223,7 +223,11 @@ export class CSharpImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(qName, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			qName,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
 	private handleEnum(
@@ -268,13 +272,19 @@ export class CSharpImporter extends BaseImporter {
 			this.docs.clear();
 		}
 
-		this.addItem(qName, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			qName,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
 	private parseCSharpType(node: TSNode): PopType {
 		if (node.type === "nullable_type") {
 			const inner = node.childForFieldName("type") || node.namedChildren[0];
-			const innerType = inner ? this.parseCSharpType(inner) : { type: "any", originalType: "any" } as PopType;
+			const innerType = inner
+				? this.parseCSharpType(inner)
+				: ({ type: "any", originalType: "any" } as PopType);
 			(innerType as any).required = false;
 			return innerType;
 		}
@@ -282,7 +292,9 @@ export class CSharpImporter extends BaseImporter {
 			const inner = node.childForFieldName("type") || node.namedChildren[0];
 			return {
 				type: "array",
-				item: inner ? this.parseCSharpType(inner) : { type: "any", originalType: "any" },
+				item: inner
+					? this.parseCSharpType(inner)
+					: { type: "any", originalType: "any" },
 			} as PopType;
 		}
 		if (node.type === "generic_name") {
@@ -302,7 +314,11 @@ export class CSharpImporter extends BaseImporter {
 				const inner = args.namedChildren.find(
 					(c) => c && c.type !== "comment" && c.type !== "punctuation",
 				);
-				if (inner) return { type: "array", item: this.parseCSharpType(inner) } as PopType;
+				if (inner)
+					return {
+						type: "array",
+						item: this.parseCSharpType(inner),
+					} as PopType;
 			}
 			return { type: "any", originalType: node.text } as PopType;
 		}
@@ -315,7 +331,8 @@ export class CSharpImporter extends BaseImporter {
 			if (text === "string") return { type: "string" } as PopType;
 			const prim = CS_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 			return { type: "link", target: node.text } as PopType;

@@ -50,10 +50,7 @@ export class ScalaImporter extends BaseImporter {
 		return !text.includes("private ") && !text.includes("protected ");
 	}
 
-	private handleClass(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleClass(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "identifier");
@@ -76,7 +73,8 @@ export class ScalaImporter extends BaseImporter {
 						p.childForFieldName("type") ||
 						p.namedChildren.find(
 							(n) =>
-								n && (n.type === "type_identifier" || n.type === "generic_type"),
+								n &&
+								(n.type === "type_identifier" || n.type === "generic_type"),
 						);
 					if (pName && pType) {
 						fields[pName.text] = this.parseScalaType(pType);
@@ -112,7 +110,8 @@ export class ScalaImporter extends BaseImporter {
 						c.childForFieldName("type") ??
 						c.namedChildren.find(
 							(n) =>
-								n && (n.type === "type_identifier" || n.type === "generic_type"),
+								n &&
+								(n.type === "type_identifier" || n.type === "generic_type"),
 						);
 					if (pName && pType) {
 						const fDoc = this.docs.consume();
@@ -125,7 +124,11 @@ export class ScalaImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
 	private parseScalaType(node: TSNode): PopType {
@@ -133,7 +136,8 @@ export class ScalaImporter extends BaseImporter {
 		if (text === "String") return { type: "string" } as PopType;
 		const prim = SCALA_PRIMITIVES[text];
 		if (prim) {
-			if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+			if (prim === "bool")
+				return { type: "boolean", binaryType: "bool" } as PopType;
 			return { type: "number", binaryType: prim } as PopType;
 		}
 
@@ -142,7 +146,10 @@ export class ScalaImporter extends BaseImporter {
 			const base = genericMatch[1];
 			const inner = genericMatch[2];
 			if (base === "Array" || base === "List" || base === "Seq") {
-				return { type: "array", item: this.parseScalaType({ text: inner } as TSNode) } as PopType;
+				return {
+					type: "array",
+					item: this.parseScalaType({ text: inner } as TSNode),
+				} as PopType;
 			}
 			if (base === "Option") {
 				const innerType = this.parseScalaType({ text: inner } as TSNode);

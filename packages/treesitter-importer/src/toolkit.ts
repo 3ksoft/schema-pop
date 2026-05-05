@@ -1,6 +1,13 @@
 import { type } from "arktype";
 import { PopType } from "./fields";
 
+export interface WalkResult {
+	source: string;
+	items: Record<string, PopType>;
+	skipped: { name: string; reason: string }[];
+	errors: string[];
+}
+
 export class DocTracker {
 	private lines: string[] = [];
 
@@ -34,17 +41,23 @@ export class DocTracker {
 }
 
 export abstract class BaseImporter {
-	protected items: Record<string, PopType> = {};
-	protected skipped: { name: string; reason: string }[] = [];
-	protected errors: string[] = [];
+	protected items: Record<string, PopType>;
+	protected skipped: { name: string; reason: string }[];
+	protected errors: string[];
 	protected extraKnownNames: Set<string>;
-	protected docs = new DocTracker();
+	protected docs: DocTracker;
+	protected sourcePath: string;
 
 	constructor(
-		protected sourcePath: string,
+		sourcePath: string,
 		opts: { extraKnownNames?: readonly string[] } = {},
 	) {
+		this.sourcePath = sourcePath;
+		this.items = {};
+		this.skipped = [];
+		this.errors = [];
 		this.extraKnownNames = new Set(opts.extraKnownNames || []);
+		this.docs = new DocTracker();
 	}
 
 	protected error(msg: string): void {
@@ -75,6 +88,14 @@ export abstract class BaseImporter {
 					this.ensureLabels(v, v.label || `${fallbackLabel}Variant${i + 1}`);
 				});
 			}
+			if (typeDef.type === "function" && typeDef.args) {
+				typeDef.args.forEach((a: any, i: number) => {
+					this.ensureLabels(a.type, a.name || `${fallbackLabel}Arg${i + 1}`);
+				});
+				if (typeDef.returns) {
+					this.ensureLabels(typeDef.returns, `${fallbackLabel}Return`);
+				}
+			}
 		}
 	}
 
@@ -86,12 +107,20 @@ export abstract class BaseImporter {
 			for (const e of Object.values(valid.entries)) {
 				this.error(`Invalid type for '${fallbackLabel}': ${e.message}`);
 			}
-			return { type: "any", label: fallbackLabel, originalType: "unknown" };
+			return {
+				type: "any",
+				label: fallbackLabel,
+				originalType: "unknown",
+			} as PopType;
 		}
-		return valid;
+		return valid as PopType;
 	}
 
-	protected addItem(name: string, typeDef: unknown, description?: string): void {
+	protected addItem(
+		name: string,
+		typeDef: unknown,
+		description?: string,
+	): void {
 		if (typeof typeDef === "object" && typeDef !== null) {
 			if (description) (typeDef as any).description = description;
 		}
@@ -99,7 +128,7 @@ export abstract class BaseImporter {
 		this.items[name] = valid;
 	}
 
-	public finalize() {
+	public finalize(): WalkResult {
 		const definedKeys = new Set([
 			...Object.keys(this.items),
 			...this.extraKnownNames,
@@ -118,23 +147,33 @@ export abstract class BaseImporter {
 	}
 
 	private downgradeBrokenLinks(t: PopType, knownKeys: Set<string>): void {
-		if (t.type === "link") {
-			if (!knownKeys.has(t.target)) {
-				const orig = t.target;
-				for (const k of Object.keys(t)) delete (t as any)[k];
-				t.type = "any";
-				t.originalType = orig;
-				(t as any).label = (t as any).label || orig;
+		const anyT = t as any;
+		if (anyT.type === "link") {
+			if (!knownKeys.has(anyT.target)) {
+				const orig = anyT.target;
+				for (const k of Object.keys(anyT)) delete anyT[k];
+				anyT.type = "any";
+				anyT.originalType = orig;
+				anyT.label = anyT.label || orig;
 			}
-		} else if (t.type === "array") {
-			this.downgradeBrokenLinks(t.item as PopType, knownKeys);
-		} else if (t.type === "object" && t.fields) {
-			for (const k in t.fields) {
-				this.downgradeBrokenLinks(t.fields[k] as PopType, knownKeys);
+		} else if (anyT.type === "array") {
+			this.downgradeBrokenLinks(anyT.item as PopType, knownKeys);
+		} else if (anyT.type === "object" && anyT.fields) {
+			for (const k in anyT.fields) {
+				this.downgradeBrokenLinks(anyT.fields[k] as PopType, knownKeys);
 			}
-		} else if (t.type === "union" && t.variants) {
-			for (const v of t.variants) {
+		} else if (anyT.type === "union" && anyT.variants) {
+			for (const v of anyT.variants) {
 				this.downgradeBrokenLinks(v as PopType, knownKeys);
+			}
+		} else if (anyT.type === "function") {
+			if (anyT.args) {
+				for (const a of anyT.args) {
+					this.downgradeBrokenLinks(a.type as PopType, knownKeys);
+				}
+			}
+			if (anyT.returns) {
+				this.downgradeBrokenLinks(anyT.returns as PopType, knownKeys);
 			}
 		}
 	}
@@ -146,7 +185,8 @@ export function resolveScalarType(
 ): PopType {
 	const binType = primitiveMap[text];
 	if (binType) {
-		if (binType === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+		if (binType === "bool")
+			return { type: "boolean", binaryType: "bool" } as PopType;
 		return { type: "number", binaryType: binType } as PopType;
 	}
 	return { type: "link", target: text } as PopType;

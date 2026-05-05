@@ -22,12 +22,11 @@ describe("elixir importer", () => {
 		const s = r.items["Telemetry"]!;
 		expect(s.type).toBe("object");
 		if (s.type === "object") {
-			expect(Object.keys(s.fields)).toEqual([
-				"uptime",
-				"status",
-				"flags",
-			]);
-			expect(s.fields["uptime"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(Object.keys(s.fields)).toEqual(["uptime", "status", "flags"]);
+			expect(s.fields["uptime"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
+			});
 			expect(s.fields["status"]).toMatchObject({ type: "string" });
 			expect(s.fields["flags"]).toMatchObject({
 				type: "array",
@@ -45,7 +44,10 @@ describe("elixir importer", () => {
 		const s = r.items["Config"]!;
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["items", "tag"]);
-			expect(s.fields["items"]).toMatchObject({ type: "any", originalType: "any" });
+			expect(s.fields["items"]).toMatchObject({
+				type: "any",
+				originalType: "any",
+			});
 		}
 	});
 });

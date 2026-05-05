@@ -43,10 +43,7 @@ export class TsImporter extends BaseImporter {
 		}
 	}
 
-	private handleDecl(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleDecl(node: TSNode, description: string | undefined): void {
 		switch (node.type) {
 			case "interface_declaration":
 				this.handleInterface(node, description);
@@ -62,10 +59,7 @@ export class TsImporter extends BaseImporter {
 		}
 	}
 
-	private handleInterface(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleInterface(node: TSNode, description: string | undefined): void {
 		const name = node.childForFieldName("name")?.text;
 		if (!name) return;
 		if (node.childForFieldName("type_parameters")) {
@@ -75,13 +69,14 @@ export class TsImporter extends BaseImporter {
 		const body = node.childForFieldName("body");
 		if (!body) return;
 		const fields = this.collectStructFields(body, name);
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
-	private handleTypeAlias(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleTypeAlias(node: TSNode, description: string | undefined): void {
 		const name = node.childForFieldName("name")?.text;
 		if (!name) return;
 		if (node.childForFieldName("type_parameters")) {
@@ -93,7 +88,11 @@ export class TsImporter extends BaseImporter {
 
 		if (value.type === "object_type") {
 			const fields = this.collectStructFields(value, name);
-			this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+			this.addItem(
+				name,
+				{ type: "object", typeString: name, fields } as PopType,
+				description,
+			);
 			return;
 		}
 
@@ -119,14 +118,11 @@ export class TsImporter extends BaseImporter {
 		this.addItem(name, t, description);
 	}
 
-	private handleEnum(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleEnum(node: TSNode, description: string | undefined): void {
 		const name = node.childForFieldName("name")?.text;
 		const body = node.childForFieldName("body");
 		if (!name || !body) return;
-		
+
 		const options: string[] = [];
 		for (const c of body.namedChildren) {
 			if (!c) continue;
@@ -138,7 +134,11 @@ export class TsImporter extends BaseImporter {
 					: (c.childForFieldName("name")?.text ?? c.text);
 			if (variantName) options.push(variantName);
 		}
-		this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
 	private collectStructFields(
@@ -217,7 +217,8 @@ export class TsImporter extends BaseImporter {
 				return { type: "link", target: node.text } as PopType;
 			case "array_type": {
 				const elem = node.namedChild(0);
-				if (elem) return { type: "array", item: this.parseTsType(elem) } as PopType;
+				if (elem)
+					return { type: "array", item: this.parseTsType(elem) } as PopType;
 				return { type: "any", originalType: node.text } as PopType;
 			}
 			case "generic_type": {
@@ -225,7 +226,8 @@ export class TsImporter extends BaseImporter {
 				const args = node.childForFieldName("type_arguments");
 				if (ident === "Array" && args) {
 					const inner = args.namedChild(0);
-					if (inner) return { type: "array", item: this.parseTsType(inner) } as PopType;
+					if (inner)
+						return { type: "array", item: this.parseTsType(inner) } as PopType;
 				}
 				return { type: "any", originalType: node.text } as PopType;
 			}
@@ -233,14 +235,20 @@ export class TsImporter extends BaseImporter {
 				const inner = node.namedChild(0);
 				if (inner?.type === "string") {
 					const m = inner.text.match(/^['"`](.*)['"`]$/);
-					return { type: "link", target: `'${m ? m[1] : inner.text}'` } as PopType;
+					return {
+						type: "link",
+						target: `'${m ? m[1] : inner.text}'`,
+					} as PopType;
 				}
 				return { type: "any", originalType: node.text } as PopType;
 			}
 			case "union_type": {
 				const lits = this.collectStringLiterals(node);
 				if (lits) {
-					return { type: "link", target: lits.map((l) => `'${l}'`).join(" | ") } as PopType;
+					return {
+						type: "link",
+						target: lits.map((l) => `'${l}'`).join(" | "),
+					} as PopType;
 				}
 				return { type: "any", originalType: node.text } as PopType;
 			}

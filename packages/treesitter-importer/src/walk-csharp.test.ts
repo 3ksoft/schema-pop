@@ -20,7 +20,10 @@ describe("c# importer", () => {
 		expect(s.type).toBe("object");
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["Uptime", "Status"]);
-			expect(s.fields["Uptime"]).toMatchObject({ type: "number", binaryType: "i32" });
+			expect(s.fields["Uptime"]).toMatchObject({
+				type: "number",
+				binaryType: "i32",
+			});
 			expect(s.fields["Status"]).toMatchObject({ type: "string" });
 		}
 	});

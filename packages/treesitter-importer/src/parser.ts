@@ -53,7 +53,9 @@ export async function getParser(
 		await Parser.init(initOpts);
 		initialized = true;
 	}
-	const language = await Language.load(wasmPath ?? (await defaultWasmPath(lang)));
+	const language = await Language.load(
+		wasmPath ?? (await defaultWasmPath(lang)),
+	);
 	if (!language) throw new Error(`Failed to load tree-sitter-${lang} language`);
 	const p = new Parser();
 	p.setLanguage(language);

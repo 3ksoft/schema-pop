@@ -25,9 +25,15 @@ describe("objc importer", () => {
 				"status",
 				"isActive",
 			]);
-			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "i64" });
+			expect(s.fields["uptime_ms"]).toMatchObject({
+				type: "number",
+				binaryType: "i64",
+			});
 			expect(s.fields["status"]).toMatchObject({ type: "string" });
-			expect(s.fields["isActive"]).toMatchObject({ type: "boolean", binaryType: "bool" });
+			expect(s.fields["isActive"]).toMatchObject({
+				type: "boolean",
+				binaryType: "bool",
+			});
 		}
 	});
 
@@ -41,7 +47,10 @@ describe("objc importer", () => {
 		const s = r.items["RawFrame"]!;
 		if (s.type === "object") {
 			expect(Object.keys(s.fields)).toEqual(["length", "scale"]);
-			expect(s.fields["length"]).toMatchObject({ type: "number", binaryType: "i32" });
+			expect(s.fields["length"]).toMatchObject({
+				type: "number",
+				binaryType: "i32",
+			});
 		}
 	});
 
@@ -55,10 +64,7 @@ describe("objc importer", () => {
 		const e = r.items["Status"]!;
 		expect(e.type).toBe("enum");
 		if (e.type === "enum") {
-			expect(e.options).toEqual([
-				"StatusIdle",
-				"StatusActive",
-			]);
+			expect(e.options).toEqual(["StatusIdle", "StatusActive"]);
 		}
 	});
 

@@ -20,12 +20,11 @@ describe("typescript importer — walker", () => {
 		const s = r.items["Telemetry"]!;
 		expect(s.type).toBe("object");
 		if (s.type === "object") {
-			expect(Object.keys(s.fields)).toEqual([
-				"uptime_ms",
-				"status",
-				"tags",
-			]);
-			expect(s.fields["uptime_ms"]).toMatchObject({ type: "number", binaryType: "f64" });
+			expect(Object.keys(s.fields)).toEqual(["uptime_ms", "status", "tags"]);
+			expect(s.fields["uptime_ms"]).toMatchObject({
+				type: "number",
+				binaryType: "f64",
+			});
 			expect(s.fields["status"]).toMatchObject({ type: "string" });
 			expect(s.fields["tags"]).toMatchObject({
 				type: "array",
@@ -49,12 +48,7 @@ describe("typescript importer — walker", () => {
 		const e = r.items["Mode"]!;
 		expect(e.type).toBe("enum");
 		if (e.type === "enum") {
-			expect(e.options).toEqual([
-				"Idle",
-				"Active",
-				"Error",
-				"Offline",
-			]);
+			expect(e.options).toEqual(["Idle", "Active", "Error", "Offline"]);
 		}
 	});
 

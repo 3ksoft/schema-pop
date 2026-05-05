@@ -58,10 +58,7 @@ export class JavaImporter extends BaseImporter {
 		return mods.text.includes(mod);
 	}
 
-	private handleClass(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleClass(node: TSNode, description: string | undefined): void {
 		const nameNode = node.childForFieldName("name");
 		const name = nameNode?.text;
 		if (!name) return;
@@ -131,13 +128,14 @@ export class JavaImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
-	private handleEnum(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleEnum(node: TSNode, description: string | undefined): void {
 		const nameNode = node.childForFieldName("name");
 		const name = nameNode?.text;
 		if (!name) return;
@@ -161,7 +159,11 @@ export class JavaImporter extends BaseImporter {
 			this.docs.clear();
 		}
 
-		this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
 	private parseJavaType(node: TSNode): PopType {
@@ -172,7 +174,8 @@ export class JavaImporter extends BaseImporter {
 		) {
 			const prim = JAVA_PRIMITIVES[node.text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 		}
@@ -181,7 +184,8 @@ export class JavaImporter extends BaseImporter {
 			if (text === "String") return { type: "string" } as PopType;
 			const prim = JAVA_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 			return { type: "link", target: text } as PopType;
@@ -195,13 +199,16 @@ export class JavaImporter extends BaseImporter {
 				node.namedChildren.find((c) => c?.type === "type_arguments");
 			if ((name === "List" || name === "ArrayList") && args) {
 				const inner = args.namedChildren.find(
-					(c) => c && (c.type === "type_identifier" || c.type === "generic_type"),
+					(c) =>
+						c && (c.type === "type_identifier" || c.type === "generic_type"),
 				);
-				if (inner) return { type: "array", item: this.parseJavaType(inner) } as PopType;
+				if (inner)
+					return { type: "array", item: this.parseJavaType(inner) } as PopType;
 			}
 			if (name === "Optional" && args) {
 				const inner = args.namedChildren.find(
-					(c) => c && (c.type === "type_identifier" || c.type === "generic_type"),
+					(c) =>
+						c && (c.type === "type_identifier" || c.type === "generic_type"),
 				);
 				if (inner) {
 					const innerType = this.parseJavaType(inner);

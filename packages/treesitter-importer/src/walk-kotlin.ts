@@ -170,7 +170,11 @@ export class KotlinImporter extends BaseImporter {
 			}
 		}
 
-		this.addItem(qName, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			qName,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
 	private handleEnum(
@@ -214,13 +218,19 @@ export class KotlinImporter extends BaseImporter {
 			this.docs.clear();
 		}
 
-		this.addItem(qName, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			qName,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
 	private parseKotlinType(node: TSNode): PopType {
 		if (node.type === "nullable_type") {
 			const inner = node.namedChildren[0];
-			const innerType = inner ? this.parseKotlinType(inner) : { type: "any", originalType: "Any" } as PopType;
+			const innerType = inner
+				? this.parseKotlinType(inner)
+				: ({ type: "any", originalType: "Any" } as PopType);
 			(innerType as any).required = false;
 			return innerType;
 		}
@@ -233,7 +243,8 @@ export class KotlinImporter extends BaseImporter {
 				node.childForFieldName("name") ||
 				node.namedChildren.find(
 					(c) =>
-						c && (c.type === "simple_identifier" || c.type === "type_identifier"),
+						c &&
+						(c.type === "simple_identifier" || c.type === "type_identifier"),
 				) ||
 				node;
 			const text = ident.text;
@@ -255,13 +266,17 @@ export class KotlinImporter extends BaseImporter {
 				);
 				const innerTypeNode = proj?.namedChildren[0];
 				if (innerTypeNode) {
-					return { type: "array", item: this.parseKotlinType(innerTypeNode) } as PopType;
+					return {
+						type: "array",
+						item: this.parseKotlinType(innerTypeNode),
+					} as PopType;
 				}
 			}
 
 			const prim = KOTLIN_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 
@@ -269,7 +284,10 @@ export class KotlinImporter extends BaseImporter {
 				const base = text.replace("Array", "");
 				const bPrim = KOTLIN_PRIMITIVES[base];
 				if (bPrim) {
-					const itemType = bPrim === "bool" ? { type: "boolean", binaryType: "bool" } : { type: "number", binaryType: bPrim };
+					const itemType =
+						bPrim === "bool"
+							? { type: "boolean", binaryType: "bool" }
+							: { type: "number", binaryType: bPrim };
 					return { type: "array", item: itemType } as PopType;
 				}
 			}

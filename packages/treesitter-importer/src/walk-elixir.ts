@@ -65,7 +65,9 @@ export class ElixirImporter extends BaseImporter {
 		const fields: Record<string, PopType> = {};
 
 		const callNode = node.namedChildren.find((n) => n?.type === "call");
-		const argsNode = callNode?.namedChildren.find((n) => n?.type === "arguments");
+		const argsNode = callNode?.namedChildren.find(
+			(n) => n?.type === "arguments",
+		);
 		const binaryOp = argsNode?.namedChildren.find(
 			(n) => n?.type === "binary_operator",
 		);
@@ -90,7 +92,11 @@ export class ElixirImporter extends BaseImporter {
 		}
 
 		if (Object.keys(fields).length > 0) {
-			this.addItem(moduleName, { type: "object", typeString: moduleName, fields } as PopType);
+			this.addItem(moduleName, {
+				type: "object",
+				typeString: moduleName,
+				fields,
+			} as PopType);
 		}
 	}
 
@@ -109,15 +115,21 @@ export class ElixirImporter extends BaseImporter {
 				if (!child) continue;
 				if (child.type === "atom") {
 					const key = child.text.replace(/^:/, "");
-					if (key) fields[key] = { type: "any", originalType: "any" } as PopType;
+					if (key)
+						fields[key] = { type: "any", originalType: "any" } as PopType;
 				} else if (child.type === "pair" || child.type === "keyword_pair") {
 					const key = child.namedChildren[0]?.text.replace(/:\s*$/, "").trim();
-					if (key) fields[key] = { type: "any", originalType: "any" } as PopType;
+					if (key)
+						fields[key] = { type: "any", originalType: "any" } as PopType;
 				}
 			}
 		}
-		
-		this.addItem(moduleName, { type: "object", typeString: moduleName, fields } as PopType);
+
+		this.addItem(moduleName, {
+			type: "object",
+			typeString: moduleName,
+			fields,
+		} as PopType);
 	}
 
 	private parseElixirType(text: string): PopType {
@@ -125,10 +137,11 @@ export class ElixirImporter extends BaseImporter {
 		if (clean === "String.t" || text === "String.t") {
 			return { type: "string" } as PopType;
 		}
-		
+
 		const prim = ELIXIR_PRIMITIVES[clean] || ELIXIR_PRIMITIVES[text];
 		if (prim) {
-			if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+			if (prim === "bool")
+				return { type: "boolean", binaryType: "bool" } as PopType;
 			return { type: "number", binaryType: prim } as PopType;
 		}
 
