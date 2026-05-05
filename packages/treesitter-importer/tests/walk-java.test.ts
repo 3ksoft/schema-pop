@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkJavaFile } from "./walk-java";
+import { parseSource } from "../src/parser";
+import { walkJavaFile } from "../src/walk-java";
 
 async function ir(src: string) {
 	const tree = await parseSource("java", src);

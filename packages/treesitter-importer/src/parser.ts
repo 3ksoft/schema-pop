@@ -1,4 +1,8 @@
+/// <reference types="node" />
 import { Parser, Language, type Tree } from "web-tree-sitter";
+import * as path from "node:path";
+import * as fs from "node:fs";
+import { fileURLToPath } from "node:url";
 
 export type Lang =
 	| "rust"
@@ -20,43 +24,29 @@ export type Lang =
 let initialized = false;
 const parsers = new Map<Lang, Parser>();
 
-async function defaultWasmPath(lang: Lang): Promise<string> {
+function getWasmPath(lang: Lang): string {
 	const file = `tree-sitter-${lang}.wasm`;
-	// Browser: grammar WASMs are served from /wasm/ (copied there by the Vite plugin).
-	if (!import.meta.url.startsWith("file:")) {
-		return `/wasm/${file}`;
-	}
-	// Node / Bun: resolve via filesystem.
-	const { existsSync } = await import("node:fs");
-	const { dirname, resolve } = await import("node:path");
-	const { fileURLToPath } = await import("node:url");
-	const here = dirname(fileURLToPath(import.meta.url));
+	const here = path.dirname(fileURLToPath(import.meta.url));
 	const candidates = [
-		resolve(here, "../wasm", file),
-		resolve(here, "../../wasm", file),
+		path.resolve(here, "../wasm", file),
+		path.resolve(here, "../../wasm", file),
 	];
-	for (const c of candidates) if (existsSync(c)) return c;
-	throw new Error(`${file} not found (looked in: ${candidates.join(", ")})`);
+	for (const c of candidates) {
+		if (fs.existsSync(c)) return c;
+	}
+	throw new Error(`${file} not found. Searched in: ${candidates.join(", ")}`);
 }
 
-export async function getParser(
-	lang: Lang,
-	wasmPath?: string,
-): Promise<Parser> {
+export async function getParser(lang: Lang): Promise<Parser> {
 	const cached = parsers.get(lang);
 	if (cached) return cached;
+
 	if (!initialized) {
-		// In browser, tree-sitter.wasm is served from /wasm/ (same as grammar files).
-		const initOpts = import.meta.url.startsWith("file:")
-			? {}
-			: { locateFile: (name: string) => `/wasm/${name}` };
-		await Parser.init(initOpts);
+		await Parser.init({});
 		initialized = true;
 	}
-	const language = await Language.load(
-		wasmPath ?? (await defaultWasmPath(lang)),
-	);
-	if (!language) throw new Error(`Failed to load tree-sitter-${lang} language`);
+
+	const language = await Language.load(getWasmPath(lang));
 	const p = new Parser();
 	p.setLanguage(language);
 	parsers.set(lang, p);
@@ -70,6 +60,5 @@ export async function parseSource(lang: Lang, source: string): Promise<Tree> {
 	return tree;
 }
 
-// Back-compat wrappers used by the original Rust importer code.
-export const getRustParser = (wasmPath?: string) => getParser("rust", wasmPath);
+export const getRustParser = () => getParser("rust");
 export const parseRust = (source: string) => parseSource("rust", source);

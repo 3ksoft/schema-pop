@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkTsFile } from "./walk-ts";
+import { parseSource } from "../src/parser";
+import { walkTsFile } from "../src/walk-ts";
 
 async function ir(src: string) {
 	const tree = await parseSource("typescript", src);

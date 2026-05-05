@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkPythonFile } from "./walk-python";
+import { parseSource } from "../src/parser";
+import { walkPythonFile } from "../src/walk-python";
 
 async function ir(src: string) {
 	const tree = await parseSource("python", src);

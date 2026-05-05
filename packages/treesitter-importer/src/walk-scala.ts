@@ -1,6 +1,6 @@
-import type { Node as TSNode, Tree } from "web-tree-sitter";
+import type { Tree, Node as TSNode } from "web-tree-sitter";
 import type { PopType } from "./fields";
-import { BaseImporter, WalkResult } from "./toolkit";
+import { BaseImporter, type WalkResult } from "./toolkit";
 
 export interface WalkScalaOptions {
 	extraKnownNames?: readonly string[];

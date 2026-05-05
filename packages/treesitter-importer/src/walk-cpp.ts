@@ -1,6 +1,6 @@
 import type { Tree } from "web-tree-sitter";
-import { CImporter, type WalkCOptions } from "./walk-c";
 import type { WalkResult } from "./toolkit";
+import { CImporter, type WalkCOptions } from "./walk-c";
 
 /**
  * tree-sitter-cpp walker. Reuses the C walker with `allowClass: true` so

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkScalaFile } from "./walk-scala";
+import { parseSource } from "../src/parser";
+import { walkScalaFile } from "../src/walk-scala";
 
 async function ir(src: string) {
 	const tree = await parseSource("scala", src);

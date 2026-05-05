@@ -24,8 +24,13 @@ export class PythonImporter extends BaseImporter {
 
 			if (child.type === "expression_statement") {
 				const stringNode = child.namedChildren[0];
-				if (child.namedChildren.length === 1 && stringNode?.type === "string") {
-					const text = stringNode.text.replace(/^["']{3}|["']{3}$/g, "").trim();
+				if (
+					child.namedChildren.length === 1 &&
+					stringNode?.type === "string"
+				) {
+					const text = stringNode.text
+						.replace(/^["']{3}|["']{3}$/g, "")
+						.trim();
 					if (text) this.docs.addCommentNode(`/// ${text}`);
 					continue;
 				}
@@ -46,7 +51,10 @@ export class PythonImporter extends BaseImporter {
 		}
 	}
 
-	private handleClass(node: TSNode, description: string | undefined): void {
+	private handleClass(
+		node: TSNode,
+		description: string | undefined,
+	): void {
 		const nameNode = node.childForFieldName("name");
 		const name = nameNode?.text;
 		if (!name) return;
@@ -56,9 +64,7 @@ export class PythonImporter extends BaseImporter {
 		if (supers) {
 			const superTexts = supers.namedChildren.map((c) => c?.text);
 			if (
-				superTexts.some(
-					(t) => t && (t.includes("Enum") || t.includes("IntEnum")),
-				)
+				superTexts.some((t) => t && (t.includes("Enum") || t.includes("IntEnum")))
 			) {
 				isEnum = true;
 			}
@@ -74,9 +80,7 @@ export class PythonImporter extends BaseImporter {
 				if (c.type === "expression_statement") {
 					const stringNode = c.namedChildren[0];
 					if (c.namedChildren.length === 1 && stringNode?.type === "string") {
-						const text = stringNode.text
-							.replace(/^["']{3}|["']{3}$/g, "")
-							.trim();
+						const text = stringNode.text.replace(/^["']{3}|["']{3}$/g, "").trim();
 						if (text) this.docs.addCommentNode(`/// ${text}`);
 						continue;
 					}
@@ -95,11 +99,7 @@ export class PythonImporter extends BaseImporter {
 				}
 			}
 
-			this.addItem(
-				name,
-				{ type: "enum", typeString: name, options } as PopType,
-				description,
-			);
+			this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
 		} else {
 			const fields: Record<string, PopType> = {};
 			let classDescription = description;
@@ -109,14 +109,18 @@ export class PythonImporter extends BaseImporter {
 				if (c.type === "expression_statement") {
 					const stringNode = c.namedChildren[0];
 					if (c.namedChildren.length === 1 && stringNode?.type === "string") {
-						const text = stringNode.text
-							.replace(/^["']{3}|["']{3}$/g, "")
-							.trim();
+						const text = stringNode.text.replace(/^["']{3}|["']{3}$/g, "").trim();
 						if (!text) continue;
-
-						if (Object.keys(fields).length === 0 && !classDescription) {
+						
+						if (
+							Object.keys(fields).length === 0 &&
+							!classDescription
+						) {
 							classDescription = text;
-						} else if (Object.keys(fields).length > 0 && !this.docs.consume()) {
+						} else if (
+							Object.keys(fields).length > 0 &&
+							!this.docs.consume()
+						) {
 							// skip trailing comments
 						} else {
 							this.docs.addCommentNode(`/// ${text}`);
@@ -130,9 +134,7 @@ export class PythonImporter extends BaseImporter {
 					const assign = c.namedChildren.find((n) => n?.type === "assignment");
 					if (assign) {
 						nameNode =
-							assign.childForFieldName("left") ??
-							assign.namedChildren[0] ??
-							null;
+							assign.childForFieldName("left") ?? assign.namedChildren[0] ?? null;
 						typeNode =
 							assign.childForFieldName("type") ??
 							assign.namedChildren.find((n) => n?.type === "type") ??
@@ -154,11 +156,7 @@ export class PythonImporter extends BaseImporter {
 				}
 			}
 
-			this.addItem(
-				name,
-				{ type: "object", typeString: name, fields } as PopType,
-				classDescription,
-			);
+			this.addItem(name, { type: "object", typeString: name, fields } as PopType, classDescription);
 		}
 	}
 
@@ -175,18 +173,12 @@ export class PythonImporter extends BaseImporter {
 
 		if (node.type === "identifier" || node.type === "none") {
 			const text = node.text;
-			if (text === "None")
-				return { type: "any", originalType: "None" } as PopType;
+			if (text === "None") return { type: "any", originalType: "None" } as PopType;
 			if (text === "str") return { type: "string" } as PopType;
-			if (text === "bytes")
-				return {
-					type: "array",
-					item: { type: "number", binaryType: "u8" },
-				} as PopType;
+			if (text === "bytes") return { type: "array", item: { type: "number", binaryType: "u8" } } as PopType;
 			const prim = PYTHON_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool")
-					return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 			return { type: "link", target: text } as PopType;
@@ -199,10 +191,7 @@ export class PythonImporter extends BaseImporter {
 			const firstInner = paramNode?.namedChildren[0];
 			if (firstInner && name) {
 				if (name === "list" || name === "List" || name === "Sequence") {
-					return {
-						type: "array",
-						item: this.parsePythonType(firstInner),
-					} as PopType;
+					return { type: "array", item: this.parsePythonType(firstInner) } as PopType;
 				}
 				if (name === "Optional") {
 					const inner = this.parsePythonType(firstInner);
@@ -220,10 +209,7 @@ export class PythonImporter extends BaseImporter {
 			const firstSub = subs[0];
 			if (firstSub && name) {
 				if (name === "list" || name === "List" || name === "Sequence") {
-					return {
-						type: "array",
-						item: this.parsePythonType(firstSub),
-					} as PopType;
+					return { type: "array", item: this.parsePythonType(firstSub) } as PopType;
 				}
 				if (name === "Optional") {
 					const inner = this.parsePythonType(firstSub);

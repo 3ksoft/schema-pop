@@ -1,6 +1,6 @@
 import type { Tree, Node as TSNode } from "web-tree-sitter";
 import type { PopType } from "./fields";
-import { BaseImporter, WalkResult } from "./toolkit";
+import { BaseImporter, type WalkResult } from "./toolkit";
 
 export interface WalkObjcOptions {
 	extraKnownNames?: readonly string[];

@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkPhpFile } from "./walk-php";
+import { parseSource } from "../src/parser";
+import { walkPhpFile } from "../src/walk-php";
 
 async function ir(src: string) {
 	const tree = await parseSource("php", src);

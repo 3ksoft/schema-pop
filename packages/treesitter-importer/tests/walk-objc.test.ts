@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkObjcFile } from "./walk-objc";
+import { parseSource } from "../src/parser";
+import { walkObjcFile } from "../src/walk-objc";
 
 async function ir(src: string) {
 	const tree = await parseSource("objc", src);

@@ -1,7 +1,7 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkCppFile } from "./walk-cpp";
+import { parseSource } from "../src/parser";
+import { walkCppFile } from "../src/walk-cpp";
 
 async function ir(src: string) {
 	const tree = await parseSource("cpp", src);

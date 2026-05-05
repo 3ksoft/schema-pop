@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkKotlinFile } from "./walk-kotlin";
+import { parseSource } from "../src/parser";
+import { walkKotlinFile } from "../src/walk-kotlin";
 
 async function ir(src: string) {
 	const tree = await parseSource("kotlin", src);

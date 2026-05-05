@@ -16,116 +16,77 @@ import { walkSwiftFile } from "./walk-swift";
 import { walkDartFile } from "./walk-dart";
 import { walkScalaFile } from "./walk-scala";
 import { walkElixirFile } from "./walk-elixir";
-import type { SchemaPopIR } from "./ir";
+import type { WalkResult } from "./toolkit";
 
-// Re-export IR shape from core so external consumers that import IR
-// types via `@schema-pop/treesitter-importer` keep working without
-// touching their imports. New code should import from `schema-pop`
-// directly — this surface is a thin shim.
-export type { SchemaPopIR, Lang };
-export type {
-	IRField,
-	IRItem,
-	IREnumVariant,
-	IRType,
-	IRPrimitive,
-} from "./ir";
+export type { WalkResult, Lang };
 
-export { parseRust, parseSource, getParser } from "./parser";
-export { walkRustFile } from "./walk-rust";
-export { walkCFile } from "./walk-c";
-export { walkCppFile } from "./walk-cpp";
-export { walkTsFile } from "./walk-ts";
-export { walkPhpFile } from "./walk-php";
-export { walkJavaFile } from "./walk-java";
-export { walkPythonFile } from "./walk-python";
-export { walkGoFile } from "./walk-go";
-export { walkCSharpFile } from "./walk-csharp";
-export { walkKotlinFile } from "./walk-kotlin";
-export { walkObjcFile } from "./walk-objc";
-export { walkSwiftFile } from "./walk-swift";
-export { walkDartFile } from "./walk-dart";
-export { walkScalaFile } from "./walk-scala";
-export { walkElixirFile } from "./walk-elixir";
-export { downgradeUnknownRefs, SCHEMA_POP_KNOWN_NAMES } from "./known-names";
+interface LangConfig {
+	extensions: string[];
+	walker: (tree: any, sourcePath: string, opts?: any) => WalkResult;
+	auto?: boolean;
+}
 
-/**
- * Pick the language from a file extension. Returns `null` for unknown extensions.
- *
- * `.ts` / `.tsx` are NOT auto-mapped to typescript: most `.ts` files in a
- * schema-pop project are already arktype scopes, and silently treating
- * them as importable interfaces would surprise the user. Pass
- * `--lang typescript` (or `lang: "typescript"` to `importFile`)
- * explicitly when you do want TS interface ingestion.
- */
+const REGISTRY: Record<Lang, LangConfig> = {
+	rust: { extensions: [".rs"], walker: walkRustFile, auto: true },
+	c: { extensions: [".c", ".h"], walker: walkCFile, auto: true },
+	cpp: {
+		extensions: [".cpp", ".cc", ".hpp", ".cxx", ".hxx", ".hh"],
+		walker: walkCppFile,
+		auto: true,
+	},
+	typescript: { extensions: [".ts", ".tsx"], walker: walkTsFile, auto: false },
+	php: { extensions: [".php"], walker: walkPhpFile, auto: true },
+	java: { extensions: [".java"], walker: walkJavaFile, auto: true },
+	python: { extensions: [".py"], walker: walkPythonFile, auto: true },
+	go: { extensions: [".go"], walker: walkGoFile, auto: true },
+	c_sharp: { extensions: [".cs"], walker: walkCSharpFile, auto: true },
+	kotlin: { extensions: [".kt", ".kts"], walker: walkKotlinFile, auto: true },
+	objc: { extensions: [".m", ".mm"], walker: walkObjcFile, auto: true },
+	swift: { extensions: [".swift"], walker: walkSwiftFile, auto: true },
+	dart: { extensions: [".dart"], walker: walkDartFile, auto: true },
+	scala: { extensions: [".scala", ".sc"], walker: walkScalaFile, auto: true },
+	elixir: { extensions: [".ex", ".exs"], walker: walkElixirFile, auto: true },
+};
+
 export function langFromPath(filePath: string): Lang | null {
 	const ext = path.extname(filePath).toLowerCase();
-	if (ext === ".rs") return "rust";
-	if (ext === ".php") return "php";
-	if (ext === ".java") return "java";
-	if (ext === ".py") return "python";
-	if (ext === ".go") return "go";
-	if (ext === ".cs") return "c_sharp";
-	if (ext === ".kt" || ext === ".kts") return "kotlin";
-	if (ext === ".m" || ext === ".mm") return "objc";
-	if (ext === ".swift") return "swift";
-	if (ext === ".dart") return "dart";
-	if (ext === ".scala" || ext === ".sc") return "scala";
-	if (ext === ".ex" || ext === ".exs") return "elixir";
-	if (ext === ".c" || ext === ".h") return "c";
-	if (
-		ext === ".cpp" ||
-		ext === ".cxx" ||
-		ext === ".cc" ||
-		ext === ".hpp" ||
-		ext === ".hxx" ||
-		ext === ".hh"
-	)
-		return "cpp";
+	for (const [lang, cfg] of Object.entries(REGISTRY)) {
+		if (cfg.auto && cfg.extensions.includes(ext)) return lang as Lang;
+	}
 	return null;
 }
 
-export interface ImportFileOptions {
+export interface ImportOptions {
 	lang?: Lang;
-	/** Extra type names that should resolve as `ref` (not get downgraded
-	 *  to `unknown`). Used by the unified importer to forward the user's
-	 *  `--extras` scope keys into every backend. */
 	extraKnownNames?: readonly string[];
+	sourcePath?: string;
 }
 
-/**
- * One-shot: read a source file, parse it with the matching grammar, return IR.
- */
-export async function importFile(
+export async function fromString(
+	source: string,
+	lang: Lang,
+	opts?: ImportOptions,
+): Promise<WalkResult> {
+	const cfg = REGISTRY[lang];
+	if (!cfg) throw new Error(`Unsupported language: ${lang}`);
+	const tree = await parseSource(lang, source);
+	return cfg.walker(tree, opts?.sourcePath ?? "source", opts);
+}
+
+export async function fromFilename(
 	filePath: string,
-	langOrOpts?: Lang | ImportFileOptions,
-): Promise<SchemaPopIR> {
+	opts?: ImportOptions,
+): Promise<WalkResult> {
 	const abs = path.resolve(filePath);
-	const opts: ImportFileOptions =
-		typeof langOrOpts === "string" ? { lang: langOrOpts } : (langOrOpts ?? {});
-	const resolved = opts.lang ?? langFromPath(abs);
-	if (!resolved) {
+	const lang = opts?.lang ?? langFromPath(abs);
+	if (!lang) {
 		throw new Error(
 			`schema-pop importer: cannot infer language from ${filePath}; pass an explicit lang`,
 		);
 	}
 	const source = await fs.readFile(abs, "utf8");
-	const tree = await parseSource(resolved, source);
 	const rel = path.relative(process.cwd(), abs);
-	const walkOpts = { extraKnownNames: opts.extraKnownNames };
-	if (resolved === "rust") return walkRustFile(tree, rel, walkOpts) as any;
-	if (resolved === "c") return walkCFile(tree, rel, walkOpts) as any;
-	if (resolved === "cpp") return walkCppFile(tree, rel, walkOpts) as any;
-	if (resolved === "php") return walkPhpFile(tree, rel, walkOpts) as any;
-	if (resolved === "java") return walkJavaFile(tree, rel, walkOpts) as any;
-	if (resolved === "python") return walkPythonFile(tree, rel, walkOpts) as any;
-	if (resolved === "go") return walkGoFile(tree, rel, walkOpts) as any;
-	if (resolved === "c_sharp") return walkCSharpFile(tree, rel, walkOpts) as any;
-	if (resolved === "kotlin") return walkKotlinFile(tree, rel, walkOpts) as any;
-	if (resolved === "objc") return walkObjcFile(tree, rel, walkOpts) as any;
-	if (resolved === "swift") return walkSwiftFile(tree, rel, walkOpts) as any;
-	if (resolved === "dart") return walkDartFile(tree, rel, walkOpts) as any;
-	if (resolved === "scala") return walkScalaFile(tree, rel, walkOpts) as any;
-	if (resolved === "elixir") return walkElixirFile(tree, rel, walkOpts) as any;
-	return walkTsFile(tree, rel, walkOpts) as any;
+	return fromString(source, lang, { ...opts, sourcePath: rel });
 }
+
+export { fromString as importSource, fromFilename as importFile };

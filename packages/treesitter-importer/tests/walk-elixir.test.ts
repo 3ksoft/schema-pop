@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
-import { parseSource } from "./parser";
-import { walkElixirFile } from "./walk-elixir";
+import { parseSource } from "../src/parser";
+import { walkElixirFile } from "../src/walk-elixir";
 
 async function ir(src: string) {
 	const tree = await parseSource("elixir", src);

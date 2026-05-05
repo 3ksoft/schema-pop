@@ -1,12 +1,14 @@
 import { type } from "arktype";
 import { PopType } from "./fields";
 
-export interface WalkResult {
-	source: string;
-	items: Record<string, PopType>;
-	skipped: { name: string; reason: string }[];
-	errors: string[];
-}
+export const WalkResult = type({
+	source: "string",
+	items: type.Record("string", PopType),
+	skipped: [{ name: "string", reason: "string" }, "[]"],
+	errors: "string[]",
+});
+
+export type WalkResult = typeof WalkResult.infer;
 
 export class DocTracker {
 	private lines: string[] = [];
@@ -41,23 +43,19 @@ export class DocTracker {
 }
 
 export abstract class BaseImporter {
-	protected items: Record<string, PopType>;
-	protected skipped: { name: string; reason: string }[];
-	protected errors: string[];
-	protected extraKnownNames: Set<string>;
-	protected docs: DocTracker;
 	protected sourcePath: string;
+	protected items: Record<string, PopType> = {};
+	protected skipped: { name: string; reason: string }[] = [];
+	protected errors: string[] = [];
+	protected extraKnownNames: Set<string>;
+	protected docs = new DocTracker();
 
 	constructor(
 		sourcePath: string,
 		opts: { extraKnownNames?: readonly string[] } = {},
 	) {
 		this.sourcePath = sourcePath;
-		this.items = {};
-		this.skipped = [];
-		this.errors = [];
-		this.extraKnownNames = new Set(opts.extraKnownNames || []);
-		this.docs = new DocTracker();
+		this.extraKnownNames = new Set(opts.extraKnownNames ?? []);
 	}
 
 	protected error(msg: string): void {
@@ -72,29 +70,32 @@ export abstract class BaseImporter {
 		this.skipped.push({ name, reason });
 	}
 
-	protected ensureLabels(typeDef: any, fallbackLabel: string): void {
-		if (typeof typeDef === "object" && typeDef !== null) {
-			if (!typeDef.label) typeDef.label = fallbackLabel;
-			if (typeDef.type === "array" && typeDef.item) {
-				this.ensureLabels(typeDef.item, `${fallbackLabel}Item`);
+	protected ensureLabels(typeDef: unknown, fallbackLabel: string): void {
+		if (typeof typeDef !== "object" || typeDef === null) return;
+		const node = typeDef as Record<string, unknown>;
+		if (!node["label"]) node["label"] = fallbackLabel;
+		if (node["type"] === "array" && node["item"]) {
+			this.ensureLabels(node["item"], `${fallbackLabel}Item`);
+		}
+		if (node["type"] === "object" && typeof node["fields"] === "object" && node["fields"] !== null) {
+			for (const [k, v] of Object.entries(node["fields"] as Record<string, unknown>)) {
+				this.ensureLabels(v, k);
 			}
-			if (typeDef.type === "object" && typeDef.fields) {
-				for (const [k, v] of Object.entries(typeDef.fields)) {
-					this.ensureLabels(v, k);
-				}
-			}
-			if (typeDef.type === "union" && typeDef.variants) {
-				typeDef.variants.forEach((v: any, i: number) => {
-					this.ensureLabels(v, v.label || `${fallbackLabel}Variant${i + 1}`);
-				});
-			}
-			if (typeDef.type === "function" && typeDef.args) {
-				typeDef.args.forEach((a: any, i: number) => {
-					this.ensureLabels(a.type, a.name || `${fallbackLabel}Arg${i + 1}`);
-				});
-				if (typeDef.returns) {
-					this.ensureLabels(typeDef.returns, `${fallbackLabel}Return`);
-				}
+		}
+		if (node["type"] === "union" && Array.isArray(node["variants"])) {
+			(node["variants"] as unknown[]).forEach((v, i) => {
+				const label = (v as Record<string, unknown>)["label"];
+				this.ensureLabels(v, typeof label === "string" ? label : `${fallbackLabel}Variant${i + 1}`);
+			});
+		}
+		if (node["type"] === "function" && Array.isArray(node["args"])) {
+			(node["args"] as unknown[]).forEach((a, i) => {
+				const arg = a as Record<string, unknown>;
+				const argName = typeof arg["name"] === "string" ? arg["name"] : `${fallbackLabel}Arg${i + 1}`;
+				this.ensureLabels(arg["type"], argName);
+			});
+			if (node["returns"]) {
+				this.ensureLabels(node["returns"], `${fallbackLabel}Return`);
 			}
 		}
 	}
@@ -107,13 +108,9 @@ export abstract class BaseImporter {
 			for (const e of Object.values(valid.entries)) {
 				this.error(`Invalid type for '${fallbackLabel}': ${e.message}`);
 			}
-			return {
-				type: "any",
-				label: fallbackLabel,
-				originalType: "unknown",
-			} as PopType;
+			return { type: "any", label: fallbackLabel, originalType: "unknown" } as PopType;
 		}
-		return valid as PopType;
+		return valid;
 	}
 
 	protected addItem(
@@ -121,8 +118,8 @@ export abstract class BaseImporter {
 		typeDef: unknown,
 		description?: string,
 	): void {
-		if (typeof typeDef === "object" && typeDef !== null) {
-			if (description) (typeDef as any).description = description;
+		if (description && typeof typeDef === "object" && typeDef !== null) {
+			(typeDef as Record<string, unknown>)["description"] = description;
 		}
 		const valid = this.assertType(typeDef, name);
 		this.items[name] = valid;
@@ -134,8 +131,8 @@ export abstract class BaseImporter {
 			...this.extraKnownNames,
 		]);
 
-		for (const k in this.items) {
-			this.downgradeBrokenLinks(this.items[k] as PopType, definedKeys);
+		for (const item of Object.values(this.items)) {
+			this.downgradeBrokenLinks(item, definedKeys);
 		}
 
 		return {
@@ -147,34 +144,31 @@ export abstract class BaseImporter {
 	}
 
 	private downgradeBrokenLinks(t: PopType, knownKeys: Set<string>): void {
-		const anyT = t as any;
-		if (anyT.type === "link") {
-			if (!knownKeys.has(anyT.target)) {
-				const orig = anyT.target;
-				for (const k of Object.keys(anyT)) delete anyT[k];
-				anyT.type = "any";
-				anyT.originalType = orig;
-				anyT.label = anyT.label || orig;
+		if (t.type === "link") {
+			if (!knownKeys.has(t.target)) {
+				const orig = t.target;
+				const label = t.label || orig;
+				const mut = t as unknown as Record<string, unknown>;
+				for (const k of Object.keys(t)) delete mut[k];
+				mut["type"] = "any";
+				mut["originalType"] = orig;
+				mut["label"] = label;
 			}
-		} else if (anyT.type === "array") {
-			this.downgradeBrokenLinks(anyT.item as PopType, knownKeys);
-		} else if (anyT.type === "object" && anyT.fields) {
-			for (const k in anyT.fields) {
-				this.downgradeBrokenLinks(anyT.fields[k] as PopType, knownKeys);
+		} else if (t.type === "array") {
+			this.downgradeBrokenLinks(t.item, knownKeys);
+		} else if (t.type === "object" && t.fields) {
+			for (const v of Object.values(t.fields)) {
+				this.downgradeBrokenLinks(v, knownKeys);
 			}
-		} else if (anyT.type === "union" && anyT.variants) {
-			for (const v of anyT.variants) {
-				this.downgradeBrokenLinks(v as PopType, knownKeys);
+		} else if (t.type === "union" && t.variants) {
+			for (const v of t.variants) {
+				this.downgradeBrokenLinks(v, knownKeys);
 			}
-		} else if (anyT.type === "function") {
-			if (anyT.args) {
-				for (const a of anyT.args) {
-					this.downgradeBrokenLinks(a.type as PopType, knownKeys);
-				}
+		} else if (t.type === "function") {
+			for (const a of t.args) {
+				this.downgradeBrokenLinks(a.type, knownKeys);
 			}
-			if (anyT.returns) {
-				this.downgradeBrokenLinks(anyT.returns as PopType, knownKeys);
-			}
+			this.downgradeBrokenLinks(t.returns, knownKeys);
 		}
 	}
 }

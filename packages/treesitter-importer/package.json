@@ -15,12 +15,11 @@
 	"exports": {
 		".": {
 			"types": "./dist/index.d.ts",
-			"browser": "./dist/browser.js",
 			"default": "./dist/index.js"
 		}
 	},
 	"scripts": {
-		"build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --target node --packages external && bun build ./src/browser.ts --outdir ./dist --target browser --packages external && tsc --declaration --emitDeclarationOnly --outDir dist --noEmit false",
+		"build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --target node --packages external && tsc --declaration --emitDeclarationOnly --outDir dist --noEmit false",
 		"build:wasm": "bash ./scripts/build-wasm.sh",
 		"typecheck": "tsc --noEmit",
 		"test": "bun test"
