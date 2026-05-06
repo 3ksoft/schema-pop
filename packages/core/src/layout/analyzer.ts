@@ -1,8 +1,8 @@
 import { type } from "arktype";
 import type { PopSchema, PopType } from "../schema/fields";
 import {
-	type EnumPlan,
 	Field,
+	type EnumPlan,
 	type FieldPlan,
 	type LayoutPlan,
 	type StructPlan,
@@ -216,9 +216,17 @@ export class SchemaAnalyzer {
 			};
 		}
 		if (typeof rawEntry === "string") {
-			throw new Error(
-				`Top-level schema entries must be objects, but "${name}" is a string. Did you forget to wrap it in a type definition?`,
+			this.error(
+				`Type ${name} is a string literal, expected a type definition.`,
 			);
+			return {
+				kind: "alias",
+				name,
+				size: 0,
+				align: 0,
+				paddedSize: 0,
+				type: { kind: "unit" },
+			};
 		}
 
 		const plan = this.analyzeTopLevel(name, rawEntry);
@@ -809,7 +817,7 @@ export class SchemaAnalyzer {
 			});
 		}
 
-		if (type.type === "string" || type.type === "text") {
+		if (type.type === "string") {
 			return this.assertField({
 				kind: "string",
 				maxLength: type.maxLength,

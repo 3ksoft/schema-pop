@@ -1,9 +1,9 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary, migrations as migScope, SchemaAnalyzer } from "schema-pop";
+import { binary, Renamed, SchemaAnalyzer } from "schema-pop";
 import type { LayoutPlan } from "schema-pop";
-import { go } from "./go";
+import { go } from "../../schema/go";
 
 function analyze(s: any, version: string): LayoutPlan {
 	return new SchemaAnalyzer(s, {
@@ -195,7 +195,7 @@ describe("go exporter — generateMigration", () => {
 		const v2 = analyze(
 			scope({
 				...binary,
-				...migScope.import(),
+				Renamed,
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
 			"2",

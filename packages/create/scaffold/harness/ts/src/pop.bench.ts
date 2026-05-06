@@ -10,7 +10,7 @@
  * encoded payload size.
  */
 import { binary, scope } from "schema-pop";
-import { SchemaAnalyzer } from "../layout/analyzer";
+import { SchemaAnalyzer } from "../../../../../core/src/layout/analyzer";
 import { PopCodec } from "../codec/pop";
 
 interface Bench {

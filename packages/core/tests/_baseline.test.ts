@@ -1,4 +1,3 @@
-/// <reference types="@types/bun" />
 /**
  * Byte-equal LayoutPlan baseline. Every fixture is run through the
  * current `SchemaAnalyzer` pipeline and the resulting plan is
@@ -19,8 +18,8 @@ import { scope } from "arktype";
 import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
-import { binary } from "../schema/binary";
-import { SchemaAnalyzer, type AnalyzerConfig } from "./analyzer";
+import { binary } from "../src/schema/binary";
+import { SchemaAnalyzer, type AnalyzerConfig } from "../src/layout/analyzer";
 
 type FixtureFn = () => any;
 

@@ -1,8 +1,8 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary, migrations, SchemaAnalyzer } from "schema-pop";
-import { zig } from "./zig";
+import { binary, Renamed, SchemaAnalyzer } from "schema-pop";
+import { zig } from "../../schema/zig";
 
 function analyze(s: any, version: string) {
 	return new SchemaAnalyzer(s, {
@@ -30,7 +30,7 @@ describe("zig exporter — generateMigration", () => {
 		const v2 = analyze(
 			scope({
 				...binary,
-				...migrations.import(),
+				Renamed,
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
 			"v2",

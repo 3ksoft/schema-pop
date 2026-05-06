@@ -13,7 +13,7 @@
 
 import { describe, expect, test } from "bun:test";
 import { binary, scope } from "schema-pop";
-import { SchemaAnalyzer } from "../layout/analyzer";
+import { SchemaAnalyzer } from "../../../../../core/src/layout/analyzer";
 import { PopCodec } from "../codec/pop";
 
 function codecFor<S extends Record<string, unknown>>(s: S): PopCodec {

@@ -1,4 +1,3 @@
-/// <reference types="@types/bun" />
 import { type } from "arktype";
 import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
@@ -8,10 +7,10 @@ import {
 	LAYOUT_JSON_SCHEMA_VERSION,
 	readLayoutPlan,
 	writeLayoutPlan,
-} from "./layout-io";
-import { SchemaAnalyzer } from "./layout/analyzer";
-import { binary } from "./schema/binary";
-import { fromModule } from "./utils/arkCodec";
+} from "../src/layout-io";
+import { SchemaAnalyzer } from "../src/layout/analyzer";
+import { binary } from "../src/schema/binary";
+import { fromModule } from "../src/utils/arkCodec";
 
 describe("layout-io — write/read round-trip", () => {
 	test("write then read reproduces the plan exactly", async () => {

@@ -1,8 +1,8 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary, migrations, SchemaAnalyzer } from "schema-pop";
-import { ts } from "./ts";
+import { binary, Renamed, SchemaAnalyzer } from "schema-pop";
+import { ts } from "../../schema/ts";
 
 function analyze(s: any, version: string) {
 	return new SchemaAnalyzer(s, {
@@ -43,7 +43,7 @@ describe("ts exporter — generateMigration", () => {
 		const v2 = analyze(
 			scope({
 				...binary,
-				...migrations.import(),
+				Renamed,
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
 			"v2",
@@ -94,7 +94,7 @@ describe("ts exporter — per-variant Renamed (enum)", () => {
 		const v2 = analyze(
 			scope({
 				...binary,
-				...migrations.import(),
+				Renamed,
 				Status: "'Idle' | 'Active' | Renamed<'Sleep', 'Suspended'>",
 			}),
 			"v2",
@@ -203,7 +203,7 @@ describe("ts exporter — user mapper integration", () => {
 		const v2 = analyze(
 			scope({
 				...binary,
-				...migrations.import(),
+				Renamed,
 				// alias-level rename + widen to keep it auto-classified as
 				// renamed (otherwise `unchanged` produces no fn)
 				RuntimeStatus: "Renamed<u16, 'DeviceStatus'>",

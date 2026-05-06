@@ -1,6 +1,5 @@
-/// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
-import { parseSchemaFilename } from "./config";
+import { parseSchemaFilename } from "../src/schema/config";
 
 describe("parseSchemaFilename", () => {
 	test("strips .pop segment when present", () => {

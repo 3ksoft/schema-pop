@@ -1,12 +1,12 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary, migrations, SchemaAnalyzer } from "schema-pop";
-import { ts } from "./ts";
-import { rust } from "./rust";
-import { c } from "./c";
-import { cpp } from "./cpp";
-import { zig } from "./zig";
+import { binary, Renamed, SchemaAnalyzer } from "schema-pop";
+import { ts } from "../../schema/ts";
+import { rust } from "../../schema/rust";
+import { c } from "../../schema/c";
+import { cpp } from "../../schema/cpp";
+import { zig } from "../../schema/zig";
 
 function analyze(s: any, version: string) {
 	return new SchemaAnalyzer(s, {
@@ -27,7 +27,7 @@ const v1 = analyze(
 const v2 = analyze(
 	scope({
 		...binary,
-		...migrations.import(),
+		Renamed,
 		Battery: {
 			voltage: "Renamed<u32, 'voltage_mv'>",
 			current: "i32",

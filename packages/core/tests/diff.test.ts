@@ -1,11 +1,10 @@
-/// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary } from "../schema/binary";
-import { migrations as migScope } from "../schema/migrations";
-import { SchemaAnalyzer } from "../layout/analyzer";
-import type { LayoutPlan } from "../schema/layout";
-import { diffPlans } from "./diff";
+import { binary } from "../src/schema/binary";
+import { migrations as migScope } from "../src/schema/migrations";
+import { SchemaAnalyzer } from "../src/layout/analyzer";
+import type { LayoutPlan } from "../src/schema/layout";
+import { diffPlans } from "../src/migrations/diff";
 
 function analyze(s: any, version: string): LayoutPlan {
 	return new SchemaAnalyzer(s, {

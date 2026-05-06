@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { scope, type } from "arktype";
-import { PopType } from "../schema/fields";
-import { fromArktype, toArktype } from "./arkCodec";
+import { PopType } from "../src/schema/fields";
+import { fromArktype, toArktype } from "../src/utils/arkCodec";
 
 // ── helpers ───────────────────────────────────────────────────────────────────
 

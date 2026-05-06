@@ -1,9 +1,8 @@
-/// <reference types="@types/bun" />
 import { describe, expect, it } from "bun:test";
-import type { AliasPlan, StructPlan, UnionPlan } from "../schema/layout";
-import { testScope } from "../schema/test";
-import { fromModule } from "../utils/arkCodec";
-import { SchemaAnalyzer } from "./analyzer";
+import type { AliasPlan, StructPlan, UnionPlan } from "../src/schema/layout";
+import { testScope } from "../src/schema/test";
+import { fromModule } from "../src/utils/arkCodec";
+import { SchemaAnalyzer } from "../src/layout/analyzer";
 
 describe("SchemaAnalyzer", () => {
 	it("should sort fields by descending alignment to minimize padding", () => {

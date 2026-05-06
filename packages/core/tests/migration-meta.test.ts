@@ -1,10 +1,10 @@
 /// <reference types="@types/bun" />
 import { type } from "arktype";
 import { describe, expect, test } from "bun:test";
-import { binary } from "../schema/binary";
-import { migrations } from "../schema/migrations";
-import { fromModule } from "../utils/arkCodec";
-import { SchemaAnalyzer } from "./analyzer";
+import { binary } from "../src/schema/binary";
+import { migrations } from "../src/schema/migrations";
+import { fromModule } from "../src/utils/arkCodec";
+import { SchemaAnalyzer } from "../src/layout/analyzer";
 
 describe("migrationMeta extraction", () => {
 	test("ArkType native default → field.migrationMeta.defaultValue", () => {

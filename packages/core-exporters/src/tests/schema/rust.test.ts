@@ -1,8 +1,8 @@
 /// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary, migrations, SchemaAnalyzer } from "schema-pop";
-import { rust } from "./rust";
+import { binary, Renamed, SchemaAnalyzer } from "schema-pop";
+import { rust } from "../../schema/rust";
 
 function analyze(s: any, version: string) {
 	return new SchemaAnalyzer(s, {
@@ -42,7 +42,7 @@ describe("rust exporter — generateMigration", () => {
 		const v2 = analyze(
 			scope({
 				...binary,
-				...migrations.import(),
+				Renamed,
 				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
 			}),
 			"v2",

@@ -2,7 +2,7 @@
 import { describe, expect, test } from "bun:test";
 import { scope, binary, SchemaAnalyzer } from "schema-pop";
 import type { FunctionPlan, LayoutPlan } from "schema-pop";
-import { md } from "./md";
+import { md } from "../../schema/md";
 
 function analyze(s: any, version: string): LayoutPlan {
 	return new SchemaAnalyzer(s, {
