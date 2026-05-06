@@ -1,7 +1,7 @@
 import type { Node as TSNode, Tree } from "web-tree-sitter";
 import { BaseImporter } from "./toolkit";
 import type { WalkResult } from "./toolkit";
-import type { PopType } from "./fields";
+import type { PopType } from "schema-pop";
 
 export interface WalkRustOptions {
 	extraKnownNames?: readonly string[];
@@ -137,7 +137,9 @@ export class RustImporter extends BaseImporter {
 				const typeNode = p.childForFieldName("type");
 				if (!typeNode) continue;
 				const argName =
-					pNameNode && pNameNode.type === "identifier" ? pNameNode.text : undefined;
+					pNameNode && pNameNode.type === "identifier"
+						? pNameNode.text
+						: undefined;
 				args.push({
 					...(argName ? { name: argName } : {}),
 					type: this.parseRustType(typeNode),
@@ -182,7 +184,11 @@ export class RustImporter extends BaseImporter {
 
 		const body = node.childForFieldName("body");
 		if (!body) {
-			this.addItem(name, { type: "object", typeString: name, fields: {} } as PopType, description);
+			this.addItem(
+				name,
+				{ type: "object", typeString: name, fields: {} } as PopType,
+				description,
+			);
 			return;
 		}
 		if (body.type !== "field_declaration_list") {
@@ -205,14 +211,18 @@ export class RustImporter extends BaseImporter {
 			const ftypeNode = c.childForFieldName("type");
 			const fname = fnameNode?.text;
 			if (!fname || !ftypeNode) continue;
-			
+
 			const t = this.parseRustType(ftypeNode);
 			const fieldDoc = this.docs.consume();
 			if (fieldDoc) t.description = fieldDoc;
 			fields[fname] = t;
 		}
 
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
 	private handleEnum(
@@ -253,18 +263,28 @@ export class RustImporter extends BaseImporter {
 			const vnameNode = c.childForFieldName("name");
 			const vname = vnameNode?.text;
 			if (!vname) continue;
-			
+
 			const vbody = c.childForFieldName("body");
 			const vDoc = this.docs.consume();
-			
+
 			if (!vbody) {
-				variants.push({ type: "any", originalType: "unit", label: vname, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "any",
+					originalType: "unit",
+					label: vname,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 				options.push(vname);
 				continue;
 			}
 			isSimpleEnum = false;
 			if (vbody.type === "ordered_field_declaration_list") {
-				variants.push({ type: "any", originalType: "tuple", label: vname, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "any",
+					originalType: "tuple",
+					label: vname,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 			} else if (vbody.type === "field_declaration_list") {
 				const fields: Record<string, PopType> = {};
 				for (const f of vbody.namedChildren) {
@@ -275,14 +295,29 @@ export class RustImporter extends BaseImporter {
 					if (!fname || !ftypeNode) continue;
 					fields[fname] = this.parseRustType(ftypeNode);
 				}
-				variants.push({ type: "object", typeString: vname, label: vname, fields, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "object",
+					typeString: vname,
+					label: vname,
+					fields,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 			} else {
-				variants.push({ type: "any", originalType: "unit", label: vname, ...(vDoc ? { description: vDoc } : {}) } as PopType);
+				variants.push({
+					type: "any",
+					originalType: "unit",
+					label: vname,
+					...(vDoc ? { description: vDoc } : {}),
+				} as PopType);
 			}
 		}
 
 		if (isSimpleEnum) {
-			this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+			this.addItem(
+				name,
+				{ type: "enum", typeString: name, options } as PopType,
+				description,
+			);
 		} else {
 			this.addItem(name, { type: "union", variants } as PopType, description);
 		}
@@ -321,7 +356,8 @@ export class RustImporter extends BaseImporter {
 				const n = node.text;
 				const mapped = RUST_PRIMITIVES[n];
 				if (mapped) {
-					if (mapped === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+					if (mapped === "bool")
+						return { type: "boolean", binaryType: "bool" } as PopType;
 					return { type: "number", binaryType: mapped } as PopType;
 				}
 				return { type: "any", originalType: n } as PopType;
@@ -358,7 +394,10 @@ export class RustImporter extends BaseImporter {
 					return inner;
 				}
 				if (baseName === "Vec" && args.length === 1) {
-					return { type: "array", item: this.parseRustType(args[0]!) } as PopType;
+					return {
+						type: "array",
+						item: this.parseRustType(args[0]!),
+					} as PopType;
 				}
 				return { type: "any", originalType: node.text } as PopType;
 			}

@@ -1,5 +1,5 @@
 import { type } from "arktype";
-import { PopType } from "./fields";
+import { PopType } from "schema-pop";
 
 export const WalkResult = type({
 	source: "string",
@@ -77,21 +77,33 @@ export abstract class BaseImporter {
 		if (node["type"] === "array" && node["item"]) {
 			this.ensureLabels(node["item"], `${fallbackLabel}Item`);
 		}
-		if (node["type"] === "object" && typeof node["fields"] === "object" && node["fields"] !== null) {
-			for (const [k, v] of Object.entries(node["fields"] as Record<string, unknown>)) {
+		if (
+			node["type"] === "object" &&
+			typeof node["fields"] === "object" &&
+			node["fields"] !== null
+		) {
+			for (const [k, v] of Object.entries(
+				node["fields"] as Record<string, unknown>,
+			)) {
 				this.ensureLabels(v, k);
 			}
 		}
 		if (node["type"] === "union" && Array.isArray(node["variants"])) {
 			(node["variants"] as unknown[]).forEach((v, i) => {
 				const label = (v as Record<string, unknown>)["label"];
-				this.ensureLabels(v, typeof label === "string" ? label : `${fallbackLabel}Variant${i + 1}`);
+				this.ensureLabels(
+					v,
+					typeof label === "string" ? label : `${fallbackLabel}Variant${i + 1}`,
+				);
 			});
 		}
 		if (node["type"] === "function" && Array.isArray(node["args"])) {
 			(node["args"] as unknown[]).forEach((a, i) => {
 				const arg = a as Record<string, unknown>;
-				const argName = typeof arg["name"] === "string" ? arg["name"] : `${fallbackLabel}Arg${i + 1}`;
+				const argName =
+					typeof arg["name"] === "string"
+						? arg["name"]
+						: `${fallbackLabel}Arg${i + 1}`;
 				this.ensureLabels(arg["type"], argName);
 			});
 			if (node["returns"]) {
@@ -108,7 +120,11 @@ export abstract class BaseImporter {
 			for (const e of Object.values(valid.entries)) {
 				this.error(`Invalid type for '${fallbackLabel}': ${e.message}`);
 			}
-			return { type: "any", label: fallbackLabel, originalType: "unknown" } as PopType;
+			return {
+				type: "any",
+				label: fallbackLabel,
+				originalType: "unknown",
+			} as PopType;
 		}
 		return valid;
 	}

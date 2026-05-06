@@ -1,5 +1,5 @@
 import type { Node as TSNode, Tree } from "web-tree-sitter";
-import type { PopType } from "./fields";
+import type { PopType } from "schema-pop";
 import { BaseImporter, WalkResult } from "./toolkit";
 
 export interface WalkSwiftOptions {
@@ -80,10 +80,7 @@ export class SwiftImporter extends BaseImporter {
 		return true;
 	}
 
-	private handleStruct(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleStruct(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "type_identifier");
@@ -114,7 +111,9 @@ export class SwiftImporter extends BaseImporter {
 						this.docs.clear();
 						continue;
 					}
-					const patternNode = c.namedChildren.find((n) => n?.type === "pattern");
+					const patternNode = c.namedChildren.find(
+						(n) => n?.type === "pattern",
+					);
 					const typeAnnotation = c.namedChildren.find(
 						(n) => n?.type === "type_annotation",
 					);
@@ -133,14 +132,15 @@ export class SwiftImporter extends BaseImporter {
 				this.docs.clear();
 			}
 		}
-		
-		this.addItem(name, { type: "object", typeString: name, fields } as PopType, description);
+
+		this.addItem(
+			name,
+			{ type: "object", typeString: name, fields } as PopType,
+			description,
+		);
 	}
 
-	private handleEnum(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleEnum(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "type_identifier");
@@ -173,13 +173,14 @@ export class SwiftImporter extends BaseImporter {
 			this.docs.clear();
 		}
 
-		this.addItem(name, { type: "enum", typeString: name, options } as PopType, description);
+		this.addItem(
+			name,
+			{ type: "enum", typeString: name, options } as PopType,
+			description,
+		);
 	}
 
-	private handleAlias(
-		node: TSNode,
-		description: string | undefined,
-	): void {
+	private handleAlias(node: TSNode, description: string | undefined): void {
 		const nameNode =
 			node.childForFieldName("name") ||
 			node.namedChildren.find((c) => c && c.type === "type_identifier");
@@ -203,7 +204,9 @@ export class SwiftImporter extends BaseImporter {
 	private parseSwiftType(node: TSNode): PopType {
 		if (node.type === "optional_type") {
 			const inner = node.namedChildren[0];
-			const innerType = inner ? this.parseSwiftType(inner) : { type: "any", originalType: "Any" } as PopType;
+			const innerType = inner
+				? this.parseSwiftType(inner)
+				: ({ type: "any", originalType: "Any" } as PopType);
 			(innerType as any).required = false;
 			return innerType;
 		}
@@ -211,11 +214,15 @@ export class SwiftImporter extends BaseImporter {
 			const item = node.namedChildren[0];
 			return {
 				type: "array",
-				item: item ? this.parseSwiftType(item) : { type: "any", originalType: "Any" },
+				item: item
+					? this.parseSwiftType(item)
+					: { type: "any", originalType: "Any" },
 			} as PopType;
 		}
 		if (node.type === "user_type") {
-			const ident = node.namedChildren.find((n) => n?.type === "type_identifier");
+			const ident = node.namedChildren.find(
+				(n) => n?.type === "type_identifier",
+			);
 			const text = ident?.text ?? node.text;
 			const args = node.namedChildren.find((n) => n?.type === "type_arguments");
 			if (args) {
@@ -233,7 +240,8 @@ export class SwiftImporter extends BaseImporter {
 			if (text === "String") return { type: "string" } as PopType;
 			const prim = SWIFT_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 			return { type: "link", target: text } as PopType;
@@ -243,7 +251,8 @@ export class SwiftImporter extends BaseImporter {
 			if (text === "String") return { type: "string" } as PopType;
 			const prim = SWIFT_PRIMITIVES[text];
 			if (prim) {
-				if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+				if (prim === "bool")
+					return { type: "boolean", binaryType: "bool" } as PopType;
 				return { type: "number", binaryType: prim } as PopType;
 			}
 			return { type: "link", target: text } as PopType;
@@ -252,12 +261,16 @@ export class SwiftImporter extends BaseImporter {
 		if (text === "String") return { type: "string" } as PopType;
 		const prim = SWIFT_PRIMITIVES[text];
 		if (prim) {
-			if (prim === "bool") return { type: "boolean", binaryType: "bool" } as PopType;
+			if (prim === "bool")
+				return { type: "boolean", binaryType: "bool" } as PopType;
 			return { type: "number", binaryType: prim } as PopType;
 		}
 		if (text.endsWith("?")) {
 			const inner = text.slice(0, -1);
-			const innerType = this.parseSwiftType({ text: inner, type: "type_identifier" } as TSNode);
+			const innerType = this.parseSwiftType({
+				text: inner,
+				type: "type_identifier",
+			} as TSNode);
 			(innerType as any).required = false;
 			return innerType;
 		}
@@ -265,7 +278,10 @@ export class SwiftImporter extends BaseImporter {
 			const inner = text.slice(1, -1);
 			return {
 				type: "array",
-				item: this.parseSwiftType({ text: inner, type: "type_identifier" } as TSNode),
+				item: this.parseSwiftType({
+					text: inner,
+					type: "type_identifier",
+				} as TSNode),
 			} as PopType;
 		}
 		return { type: "link", target: text } as PopType;

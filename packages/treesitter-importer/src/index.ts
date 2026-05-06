@@ -57,6 +57,7 @@ export function langFromPath(filePath: string): Lang | null {
 }
 
 export interface ImportOptions {
+	treeSitterWasmHook?: (name: string) => Promise<ArrayBuffer>;
 	lang?: Lang;
 	extraKnownNames?: readonly string[];
 	sourcePath?: string;
@@ -73,7 +74,21 @@ export async function fromString(
 	return cfg.walker(tree, opts?.sourcePath ?? "source", opts);
 }
 
-export async function fromFilename(
+export async function fromFileName(
+	filename: string,
+	source: string,
+	opts?: ImportOptions,
+): Promise<WalkResult> {
+	const lang = opts?.lang ?? langFromPath(filename);
+	if (!lang) {
+		throw new Error(
+			`schema-pop importer: cannot infer language from ${filename}; pass an explicit lang`,
+		);
+	}
+	return fromString(source, lang, { ...opts, sourcePath: filename });
+}
+
+export async function fromPath(
 	filePath: string,
 	opts?: ImportOptions,
 ): Promise<WalkResult> {
@@ -89,4 +104,4 @@ export async function fromFilename(
 	return fromString(source, lang, { ...opts, sourcePath: rel });
 }
 
-export { fromString as importSource, fromFilename as importFile };
+export { fromString as importSource, fromPath as importFile };

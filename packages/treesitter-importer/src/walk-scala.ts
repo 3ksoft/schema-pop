@@ -1,5 +1,5 @@
 import type { Tree, Node as TSNode } from "web-tree-sitter";
-import type { PopType } from "./fields";
+import type { PopType } from "schema-pop";
 import { BaseImporter, type WalkResult } from "./toolkit";
 
 export interface WalkScalaOptions {

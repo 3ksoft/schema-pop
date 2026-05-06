@@ -1,23 +1,39 @@
 import { describe, expect, test } from "bun:test";
-import { importFile } from "../src/index";
 import * as path from "node:path";
+import { importFile } from "../src/index";
 
-const fixtures = (name: string) => path.resolve(import.meta.dirname, "fixtures", name);
+const fixtures = (name: string) =>
+	path.resolve(import.meta.dirname, "fixtures", name);
 
 describe("treesitter importers — consolidated tests", () => {
 	test("C importer", async () => {
 		const r = await importFile(fixtures("source.c"));
 		expect(r.items["Battery"]).toMatchObject({ type: "object" });
-		expect(r.items["DeviceStatus"]).toMatchObject({ type: "enum", options: ["DS_IDLE", "DS_ACTIVE", "DS_ERROR"] });
-		expect(r.items["DeviceId"]).toMatchObject({ type: "number", binaryType: "u32" });
-		expect(r.items["device_reset"]).toMatchObject({ type: "function", returns: { type: "unit" } });
+		expect(r.items["DeviceStatus"]).toMatchObject({
+			type: "enum",
+			options: ["DS_IDLE", "DS_ACTIVE", "DS_ERROR"],
+		});
+		expect(r.items["DeviceId"]).toMatchObject({
+			type: "number",
+			binaryType: "u32",
+		});
+		expect(r.items["device_reset"]).toMatchObject({
+			type: "function",
+			returns: { type: "unit" },
+		});
 	});
 
 	test("Rust importer", async () => {
 		const r = await importFile(fixtures("source.rs"));
 		expect(r.items["Battery"]).toMatchObject({ type: "object" });
-		expect(r.items["Status"]).toMatchObject({ type: "enum", options: ["Idle", "Active", "Suspended"] });
-		expect(r.items["add"]).toMatchObject({ type: "function", returns: { type: "number", binaryType: "u32" } });
+		expect(r.items["Status"]).toMatchObject({
+			type: "enum",
+			options: ["Idle", "Active", "Suspended"],
+		});
+		expect(r.items["add"]).toMatchObject({
+			type: "function",
+			returns: { type: "number", binaryType: "u32" },
+		});
 		expect(r.items["cb"]).toMatchObject({ type: "function", abi: "C" });
 	});
 
@@ -43,13 +59,19 @@ describe("treesitter importers — consolidated tests", () => {
 	test("Go importer", async () => {
 		const r = await importFile(fixtures("source.go"));
 		expect(r.items["Telemetry"]).toMatchObject({ type: "object" });
-		expect(r.items["DeviceId"]).toMatchObject({ type: "number", binaryType: "u32" });
+		expect(r.items["DeviceId"]).toMatchObject({
+			type: "number",
+			binaryType: "u32",
+		});
 	});
 
 	test("Swift importer", async () => {
 		const r = await importFile(fixtures("source.swift"));
 		expect(r.items["Telemetry"]).toMatchObject({ type: "object" });
-		expect(r.items["DeviceId"]).toMatchObject({ type: "number", binaryType: "u32" });
+		expect(r.items["DeviceId"]).toMatchObject({
+			type: "number",
+			binaryType: "u32",
+		});
 	});
 
 	test("Dart importer", async () => {

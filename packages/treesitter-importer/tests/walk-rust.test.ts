@@ -1,4 +1,3 @@
-/// <reference types="@types/bun" />
 import { describe, expect, test } from "bun:test";
 import { parseRust } from "../src/parser";
 import { walkRustFile } from "../src/walk-rust";

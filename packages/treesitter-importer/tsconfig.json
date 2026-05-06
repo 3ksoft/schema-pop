@@ -17,23 +17,6 @@
     "strict": true,
     "rootDir": "src/"
   },
-  "include": [
-    "src",
-    "tests/walk-c.test.ts",
-    "tests/walk-cpp.test.ts",
-    "tests/walk-csharp.test.ts",
-    "tests/walk-dart.test.ts",
-    "tests/walk-elixir.test.ts",
-    "tests/walk-go.test.ts",
-    "tests/walk-java.test.ts",
-    "tests/walk-kotlin.test.ts",
-    "tests/walk-objc.test.ts",
-    "tests/walk-php.test.ts",
-    "tests/walk-python.test.ts",
-    "tests/walk-rust.test.ts",
-    "tests/walk-scala.test.ts",
-    "tests/walk-swift.test.ts",
-    "tests/walk-ts.test.ts"
-  ],
+  "include": ["src"],
   "exclude": ["src/**/*.test.ts"]
 }

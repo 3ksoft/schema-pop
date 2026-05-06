@@ -25,6 +25,7 @@
 		"test": "bun test"
 	},
 	"dependencies": {
+		"@schema-pop/treesitter-importer": "workspace:*",
 		"schema-pop": "workspace:*",
 		"web-tree-sitter": "^0.25.0"
 	}
