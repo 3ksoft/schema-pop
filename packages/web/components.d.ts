@@ -14,8 +14,11 @@ declare module 'vue' {
   export interface GlobalComponents {
     CodeEditor: typeof import('./src/components/CodeEditor.vue')['default']
     FileUploader: typeof import('./src/components/FileUploader.vue')['default']
+    Langs: typeof import('./src/components/Langs.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
+    TargetSelector: typeof import('./src/components/TargetSelector.vue')['default']
+    USelect: typeof import('./../../node_modules/.bun/@nuxt+ui@4.7.1+e3dc4f9528f1df84/node_modules/@nuxt/ui/dist/runtime/components/Select.vue')['default']
   }
 }
 
@@ -23,6 +26,9 @@ declare module 'vue' {
 declare global {
   const CodeEditor: typeof import('./src/components/CodeEditor.vue')['default']
   const FileUploader: typeof import('./src/components/FileUploader.vue')['default']
+  const Langs: typeof import('./src/components/Langs.vue')['default']
   const RouterLink: typeof import('vue-router')['RouterLink']
   const RouterView: typeof import('vue-router')['RouterView']
+  const TargetSelector: typeof import('./src/components/TargetSelector.vue')['default']
+  const USelect: typeof import('./../../node_modules/.bun/@nuxt+ui@4.7.1+e3dc4f9528f1df84/node_modules/@nuxt/ui/dist/runtime/components/Select.vue')['default']
 }

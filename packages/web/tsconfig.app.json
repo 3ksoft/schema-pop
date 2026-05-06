@@ -8,7 +8,6 @@
 		"components.d.ts",
 		"docs/dumpnuxt.ts"
 	],
-	"exclude": ["src/**/__tests__/*"],
 	"compilerOptions": {
 		"tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
 

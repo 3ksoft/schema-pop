@@ -1,46 +1,12 @@
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from "node:fs";
-import { join, resolve } from "node:path";
 import { fileURLToPath, URL } from "node:url";
 import ui from "@nuxt/ui/vite";
 import vue from "@vitejs/plugin-vue";
 import path from "path";
-import { defineConfig, type Plugin } from "vite";
+import { defineConfig } from "vite";
 import vueDevTools from "vite-plugin-vue-devtools";
 import { appConfig } from "./src/config/appConfig";
 
 const __dirname = fileURLToPath(new URL(".", import.meta.url));
-
-function copyWasmPlugin(): Plugin {
-	return {
-		name: "copy-wasm",
-		buildStart() {
-			const dest = resolve(__dirname, "public/wasm");
-			mkdirSync(dest, { recursive: true });
-
-			// Grammar WASMs from treesitter-importer
-			const grammarSrc = resolve(__dirname, "../treesitter-importer/wasm");
-			for (const f of readdirSync(grammarSrc)) {
-				if (f.endsWith(".wasm")) copyFileSync(join(grammarSrc, f), join(dest, f));
-			}
-
-			// Core tree-sitter.wasm from web-tree-sitter — search in bun's cache
-			const candidates = [
-				resolve(__dirname, "../../node_modules/web-tree-sitter/tree-sitter.wasm"),
-				...readdirSync(resolve(__dirname, "../../node_modules/.bun"))
-					.filter((d) => d.startsWith("web-tree-sitter@"))
-					.map((d) =>
-						resolve(
-							__dirname,
-							`../../node_modules/.bun/${d}/node_modules/web-tree-sitter/tree-sitter.wasm`,
-						),
-					),
-			];
-			const wtsSrc = candidates.find(existsSync);
-			if (!wtsSrc) throw new Error("tree-sitter.wasm not found in node_modules");
-			copyFileSync(wtsSrc, join(dest, "tree-sitter.wasm"));
-		},
-	};
-}
 
 // https://vite.dev/config/
 export default defineConfig(() => ({
@@ -49,11 +15,10 @@ export default defineConfig(() => ({
 		open: true,
 	},
 	build: {
-		outDir: path.resolve(__dirname, "../server/web_dist"),
+		outDir: "dist",
 		emptyOutDir: true,
 	},
 	plugins: [
-		copyWasmPlugin(),
 		vue(),
 		vueDevTools(),
 		ui({
@@ -74,8 +39,51 @@ export default defineConfig(() => ({
 	],
 
 	resolve: {
-		alias: {
-			"@": fileURLToPath(new URL("./src", import.meta.url)),
-		},
+		alias: [
+			{
+				find: "@",
+				replacement: fileURLToPath(new URL("./src", import.meta.url)),
+			},
+			{
+				find: "node:fs/promises",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "node:fs",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "node:path",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "node:url",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "fs/promises",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "fs",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "path",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "url",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "jiti",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+			{
+				find: "module",
+				replacement: fileURLToPath(new URL("./src/mock.ts", import.meta.url)),
+			},
+		],
 	},
 }));
