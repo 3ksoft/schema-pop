@@ -1,12 +1,12 @@
 import { describe, expect, it } from "bun:test";
 import { SchemaAnalyzer } from "../src/layout/analyzer";
-import { testScope } from "../src/schema/test";
 import type {
-	StructPlan,
 	AliasPlan,
 	PrimitiveField,
+	StructPlan,
 	TypePlan,
 } from "../src/schema/layout";
+import { testScope } from "../src/schema/test";
 
 function getStruct(planTypes: TypePlan[], name: string): StructPlan {
 	const found = planTypes.find((t) => t.name === name);

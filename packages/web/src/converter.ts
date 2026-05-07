@@ -1,7 +1,7 @@
-import { fromFileName } from "@schema-pop/treesitter-importer";
-import { SchemaAnalyzer } from "schema-pop";
-import * as coreExporters from "@schema-pop/core-exporters";
-import * as extraExporters from "@schema-pop/extra-exporters";
+import * as coreExporters from "@schema-pop/exporter";
+import * as extraExporters from "@schema-pop/exporter";
+import { fromFileName } from "@schema-pop/importer";
+import { AnalyzerConfig, SchemaAnalyzer } from "schema-pop";
 
 const EMIT_PACKAGE_BY_TYPE: Record<string, "core" | "extra"> = {
 	rust: "core",
@@ -31,6 +31,19 @@ const wasmHook = async (name: string) => {
 	return res.arrayBuffer();
 };
 
+export interface AnalyzerConfig {
+	wordSize?: 32 | 64;
+	autoLayout?: boolean;
+	layoutType?:
+		| "aligned"
+		| "zero-padding"
+		| "std140"
+		| "std430"
+		| "dynamic"
+		| "dbus";
+	mode?: "binary" | "rich";
+}
+
 export interface AnalyzeResult {
 	schema: Awaited<ReturnType<typeof fromFileName>>;
 	plan: ReturnType<SchemaAnalyzer["analyze"]> | null;
@@ -43,13 +56,28 @@ export interface AnalyzeResult {
 export async function analyze(
 	fileName: string,
 	text: string,
+	config: AnalyzerConfig = {},
 ): Promise<AnalyzeResult> {
-	const schema = await fromFileName(fileName, text, { treeSitterWasmHook: wasmHook });
+	const schema = await fromFileName(fileName, text, {
+		treeSitterWasmHook: wasmHook,
+	});
 	const typesCount = Object.keys(schema.items).length;
-	const analyzer = new SchemaAnalyzer(schema.items, { mode: "rich" });
+	const analyzer = new SchemaAnalyzer(
+		schema.items,
+		AnalyzerConfig.assert({
+			mode: config.mode || "rich",
+			...config,
+		}),
+	);
 	try {
 		const plan = analyzer.analyze("1.0.0");
-		return { schema, plan, typesCount, errors: [], warnings: analyzer.getWarnings() };
+		return {
+			schema,
+			plan,
+			typesCount,
+			errors: [],
+			warnings: analyzer.getWarnings(),
+		};
 	} catch (err) {
 		return {
 			schema,
@@ -66,12 +94,18 @@ export async function convert(
 	fileName: string,
 	text: string,
 	targetFormat: string,
+	config: AnalyzerConfig = {},
 ): Promise<string> {
 	// 1. Importer
-	const schema = await fromFileName(fileName, text, { treeSitterWasmHook: wasmHook });
+	const schema = await fromFileName(fileName, text, {
+		treeSitterWasmHook: wasmHook,
+	});
 
 	// 2. Analyzer
-	const analyzer = new SchemaAnalyzer(schema.items, { mode: "rich" });
+	const analyzer = new SchemaAnalyzer(schema.items, {
+		mode: config.mode || "rich",
+		...config,
+	});
 	const plan = analyzer.analyze("1.0.0");
 
 	// 3. Exporter

@@ -1,0 +1,70 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.java",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"uptime_ms": {
+					"type": "number",
+					"binaryType": "i32",
+					"label": "uptime_ms",
+					"min": -2147483648,
+					"max": 2147483647,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"TelemetryRecord": {
+			"type": "object",
+			"typeString": "TelemetryRecord",
+			"fields": {
+				"uptime_ms": {
+					"type": "number",
+					"binaryType": "i32",
+					"label": "uptime_ms",
+					"min": -2147483648,
+					"max": 2147483647,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				}
+			},
+			"label": "TelemetryRecord"
+		},
+		"Severity": {
+			"type": "enum",
+			"typeString": "Severity",
+			"options": ["Info", "Warn", "Error"],
+			"label": "Severity"
+		},
+		"I": {
+			"type": "object",
+			"typeString": "I",
+			"fields": {
+				"xs": {
+					"type": "array",
+					"item": {
+						"type": "string",
+						"label": "xsItem"
+					},
+					"label": "xs"
+				}
+			},
+			"label": "I"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

@@ -5,8 +5,8 @@ export const dirname = () => "";
 export const resolve = () => "";
 export const existsSync = () => false;
 export const extname = (p: string) => {
-    const match = p.match(/\.[^.]+$/);
-    return match ? match[0] : "";
+	const match = p.match(/\.[^.]+$/);
+	return match ? match[0] : "";
 };
 export const readFile = async () => "";
 export const relative = () => "";

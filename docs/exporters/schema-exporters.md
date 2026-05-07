@@ -4,7 +4,7 @@ Exporters translate the **Linear Layout Plan (LLP)** into source code or auxilia
 
 ## Built-in exporters
 
-### `@schema-pop/core-exporters`
+### `@schema-pop/exporter`
 
 | Exporter   | Output                                | Notes                                                                                                                                                                                                                                             |
 | ---------- | ------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -16,11 +16,6 @@ Exporters translate the **Linear Layout Plan (LLP)** into source code or auxilia
 | `ts`       | `.ts` interfaces + optional codec     | JSDoc comments, optional `PopCodec` glue + `LAYOUT_PLAN` JSON dump                                                                                                                                                                                |
 | `random`   | `.json` randomized fixtures           | Used by the ABI test harness                                                                                                                                                                                                                      |
 | `ts-codec` | lightweight typescript codec          | Converts to/from binary representation                                                                                                                                                                                                            |
-
-### `@schema-pop/extra-exporters`
-
-| Exporter      | Output                              | Notes                                                                                                                                                                                                                                      |
-| ------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `html`        | self-contained `.html` docs         | Multi-version sidebar, ⌘K search, compare overlay, inline SVG mem viz                                                                                                                                                                      |
 | `svg`         | one `.svg` per type                 | `bars` / `grid` modes, CSS-var-driven theming                                                                                                                                                                                              |
 | `glsl`        | `.glsl` UBO/SSBO struct             | `std140` / `std430` layout strategies                                                                                                                                                                                                      |

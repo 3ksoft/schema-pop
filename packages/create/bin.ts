@@ -1,27 +1,27 @@
 #!/usr/bin/env bun
 import {
-	intro,
-	outro,
-	text,
-	spinner,
-	multiselect,
-	select,
-	isCancel,
-	note,
-} from "@clack/prompts";
-import {
-	mkdirSync,
-	writeFileSync,
-	readFileSync,
-	readdirSync,
-	statSync,
-	existsSync,
 	copyFileSync,
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
 	rmSync,
+	statSync,
+	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
-import { cyan, green, dim, yellow, bold } from "kolorist";
+import {
+	intro,
+	isCancel,
+	multiselect,
+	note,
+	outro,
+	select,
+	spinner,
+	text,
+} from "@clack/prompts";
 import cac from "cac";
+import { bold, cyan, dim, green, yellow } from "kolorist";
 
 const __dirname = import.meta.dirname;
 
@@ -106,34 +106,34 @@ function computeTargetsBlock(
 
 	if (pType === "monorepo" || pType === "all") {
 		if (harnesses.includes("ts")) {
-			addImport("@schema-pop/core-exporters", "ts");
+			addImport("@schema-pop/exporter", "ts");
 			lines.push(
 				`\t\t\tts({ dest: "../../packages/ts/src/schema.ts", exportJsonPlan: true }),`,
 			);
 		}
 		if (harnesses.includes("rust")) {
-			addImport("@schema-pop/core-exporters", "rust");
+			addImport("@schema-pop/exporter", "rust");
 			lines.push(
 				`\t\t\trust({ dest: "../../packages/rust/src/schema.rs", harness: true }),`,
 			);
 		}
 		if (harnesses.includes("cpp")) {
-			addImport("@schema-pop/core-exporters", "cpp", "c");
+			addImport("@schema-pop/exporter", "cpp", "c");
 			lines.push(
 				`\t\t\tcpp({ dest: "../../packages/cpp/src/schema.hpp", harness: true }),`,
 			);
 			lines.push(`\t\t\tc({ dest: "../../packages/cpp/src/schema.h" }),`);
 		}
 		if (harnesses.includes("zig")) {
-			addImport("@schema-pop/core-exporters", "zig");
+			addImport("@schema-pop/exporter", "zig");
 			lines.push(
 				`\t\t\tzig({ dest: "../../packages/zig/src/schema.zig", pub: true, harness: true }),`,
 			);
 		}
 		if (pType === "all") {
-			addImport("@schema-pop/core-exporters", "random");
+			addImport("@schema-pop/exporter", "random");
 			addImport(
-				"@schema-pop/extra-exporters",
+				"@schema-pop/exporter",
 				"brainfuck",
 				"glsl",
 				"html",
@@ -154,7 +154,7 @@ function computeTargetsBlock(
 			lines.push(`\t\t\twgsl({}),`);
 		}
 	} else {
-		addImport("@schema-pop/core-exporters", "ts", "rust");
+		addImport("@schema-pop/exporter", "ts", "rust");
 		lines.push(`\t\t\tts({ dest: "./dist/schema.ts", exportJsonPlan: true }),`);
 		lines.push(`\t\t\trust({ dest: "./dist/schema.rs" }),`);
 	}
@@ -237,7 +237,10 @@ async function main() {
 
 	cli
 		.command("[name]", "Scaffold a new schema-pop project")
-		.option("--type <type>", "Project type: monorepo (default), project, or all")
+		.option(
+			"--type <type>",
+			"Project type: monorepo (default), project, or all",
+		)
 		.option(
 			"--harnesses <list>",
 			"Comma-separated harness languages: ts,rust,cpp,zig (monorepo only)",
@@ -361,7 +364,8 @@ async function main() {
 						);
 						process.exit(1);
 					}
-					projectType = (rawType as "monorepo" | "project" | "all") ?? "monorepo";
+					projectType =
+						(rawType as "monorepo" | "project" | "all") ?? "monorepo";
 
 					const harnessesArg = options.harnesses
 						?.split(",")
@@ -468,10 +472,10 @@ export default defineConfig({
 									const localRoot = process.env.LOCAL_TEST_PACKAGES_DIR;
 									const pkgPathMap: Record<string, string> = {
 										"schema-pop": "core",
-										"@schema-pop/core-exporters": "core-exporters",
-										"@schema-pop/extra-exporters": "extra-exporters",
+										"@schema-pop/exporter": "core-exporters",
+										"@schema-pop/exporter": "extra-exporters",
 										"@schema-pop/clang-importer": "clang_importer",
-										"@schema-pop/treesitter-importer": "treesitter_importer",
+										"@schema-pop/importer": "treesitter_importer",
 										"@schema-pop/importer": "importer",
 									};
 									const versionFor = (dep: string): string => {
@@ -481,7 +485,10 @@ export default defineConfig({
 										return `file:${localRoot}/${sub}`;
 									};
 									for (const dep of Object.keys(pkg.devDependencies)) {
-										if (dep === "schema-pop" || dep.startsWith("@schema-pop/")) {
+										if (
+											dep === "schema-pop" ||
+											dep.startsWith("@schema-pop/")
+										) {
 											pkg.devDependencies[dep] = versionFor(dep);
 										}
 									}

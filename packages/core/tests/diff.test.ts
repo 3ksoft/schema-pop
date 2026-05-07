@@ -1,10 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { scope } from "arktype";
-import { binary } from "../src/schema/binary";
-import { migrations as migScope } from "../src/schema/migrations";
 import { SchemaAnalyzer } from "../src/layout/analyzer";
-import type { LayoutPlan } from "../src/schema/layout";
 import { diffPlans } from "../src/migrations/diff";
+import { binary } from "../src/schema/binary";
+import type { LayoutPlan } from "../src/schema/layout";
+import { migrations as migScope } from "../src/schema/migrations";
 
 function analyze(s: any, version: string): LayoutPlan {
 	return new SchemaAnalyzer(s, {

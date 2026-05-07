@@ -10,7 +10,7 @@
  */
 
 import { type Type as ArkType, Module, type } from "arktype";
-import type { PopSchema, PopType } from "../schema/fields";
+import { PopSchema, type PopType } from "../../../schema/src";
 // ── getArkType ────────────────────────────────────────────────────────────────
 
 /**
@@ -72,8 +72,7 @@ export function toArktype(def: PopType): ArkType<any, any> {
 			resType = type(result);
 			break;
 		}
-		case "string":
-		case "text": {
+		case "string": {
 			let t: ArkType<any, any> = type("string");
 			if (typeof def.minLength === "number")
 				t = (t as any).atLeastLength(def.minLength);
@@ -160,13 +159,15 @@ export function fromArktype(
 	return jsonToField((t as any).json, label, registry);
 }
 
-export function fromModule(module: Module<any>): PopSchema {
+export function fromModule(module: Module<any>): PopSchema | type.errors {
 	const exports = module as Record<string, ArkType<any, any>>;
 	const fields: Record<string, PopType> = {};
 	for (const [name, t] of Object.entries(exports)) {
 		fields[name] = fromArktype(t);
 	}
-	return fields;
+	return PopSchema({
+		types: fields,
+	});
 }
 
 // ── private helpers ───────────────────────────────────────────────────────────

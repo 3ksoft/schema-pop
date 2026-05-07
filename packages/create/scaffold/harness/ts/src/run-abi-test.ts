@@ -1,9 +1,9 @@
-import * as schema from "./schema";
 import { spawnSync } from "node:child_process";
-import { join } from "node:path";
 import { existsSync } from "node:fs";
-import { PopCodec, type LayoutPlan } from "schema-pop";
-import { random } from "@schema-pop/core-exporters";
+import { join } from "node:path";
+import { random } from "@schema-pop/exporter";
+import { type LayoutPlan, PopCodec } from "schema-pop";
+import * as schema from "./schema";
 
 const execDir = import.meta.dir;
 const targets = [

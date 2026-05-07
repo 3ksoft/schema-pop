@@ -1,0 +1,56 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.dart",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"uptimeMs": {
+					"type": "number",
+					"binaryType": "i64",
+					"label": "uptimeMs",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"Config": {
+			"type": "object",
+			"typeString": "Config",
+			"fields": {
+				"items": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "i64",
+						"label": "itemsItem",
+						"size": 8,
+						"align": 8,
+						"popKind": "binary"
+					},
+					"label": "items"
+				},
+				"note": {
+					"type": "string",
+					"required": false,
+					"label": "note"
+				}
+			},
+			"label": "Config"
+		},
+		"Status": {
+			"type": "enum",
+			"typeString": "Status",
+			"options": ["idle", "active"],
+			"label": "Status"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

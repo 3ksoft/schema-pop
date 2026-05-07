@@ -8,18 +8,20 @@
 	],
 	"scripts": {
 		"build": "cd packages/core && bun run build && cd ../core-exporters && bun run build && cd ../extra-exporters && bun run build && cd ../.. && bun run docs:dogfood",
-		"docs:dogfood": "cd docs/dogfood && bunx schema-pop",
-		"typecheck": "cd packages/core && bun run typecheck && cd ../core-exporters && bun run typecheck && cd ../extra-exporters && bun run typecheck && cd ../create && bun run typecheck && cd ../treesitter_importer && bun run typecheck && cd ../clang_importer && bun run typecheck && cd ../importer && bun run typecheck",
+		"docs:dogfood": "cd docs/dogfood && bun run ../../packages/core/src/cli.ts",
+		"typecheck": "cd packages/core && bun run typecheck && cd ../core-exporters && bun run typecheck && cd ../extra-exporters && bun run typecheck && cd ../create && bun run typecheck && cd ../treesitter-importer && bun run typecheck && cd ../clang_importer && bun run typecheck && cd ../importer && bun run typecheck",
 		"test": "cd packages/core && bun test && cd ../create && bun test",
 		"format": "biome format --write",
 		"format:check": "biome format",
-		"release": "scripts/publish.sh"
+		"release": "scripts/publish.sh",
+		"deploy:pages": "scripts/deploy-gh-pages.sh",
+		"node:cleanup": "rm -rf $(fd --no-ignore bun.lock) && rm -rf $(fd --no-ignore node_modules) && bun pm cache rm && bun i"
 	},
 	"devDependencies": {
-		"@biomejs/biome": "^2.4.13",
+		"@biomejs/biome": "2.4.14",
 		"@types/node": "^25.6.0",
 		"arktype": "2.2.0",
-		"opentype.js": "^1.3.5",
+		"opentype.js": "^2.0.0",
 		"typescript": "~6.0.0",
 		"verdaccio": "^6.5.2"
 	}

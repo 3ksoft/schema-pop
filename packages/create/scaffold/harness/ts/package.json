@@ -7,7 +7,7 @@
 	},
 	"dependencies": {
 		"schema-pop": "latest",
-		"@schema-pop/core-exporters": "latest"
+		"@schema-pop/exporter": "latest"
 	},
 	"devDependencies": {
 		"@types/bun": "^1.3.12",

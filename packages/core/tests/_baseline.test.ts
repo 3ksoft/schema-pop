@@ -14,12 +14,13 @@
  * inline structs (via spread `"..."`), bit-packed sub-byte fields, and
  * rich-mode shapes (string with maxLength, map, any).
  */
-import { scope } from "arktype";
+
 import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { scope } from "arktype";
+import { type AnalyzerConfig, SchemaAnalyzer } from "../src/layout/analyzer";
 import { binary } from "../src/schema/binary";
-import { SchemaAnalyzer, type AnalyzerConfig } from "../src/layout/analyzer";
 
 type FixtureFn = () => any;
 

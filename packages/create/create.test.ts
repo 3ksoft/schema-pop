@@ -1,14 +1,14 @@
-import { describe, it, expect, beforeAll, afterAll } from "bun:test";
-import { $ } from "bun";
+import { afterAll, beforeAll, describe, expect, it } from "bun:test";
 import {
-	mkdirSync,
-	rmSync,
 	existsSync,
+	mkdirSync,
 	readdirSync,
-	writeFileSync,
 	readFileSync,
+	rmSync,
+	writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
+import { $ } from "bun";
 
 const HARNESS_PATH = join(import.meta.dirname, "harness");
 const IMAGE_NAME = "schema-pop-test-registry";

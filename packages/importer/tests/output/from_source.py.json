@@ -1,0 +1,100 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.py",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"uptime_ms": {
+					"type": "number",
+					"binaryType": "i64",
+					"label": "uptime_ms",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"TelemetryAssign": {
+			"type": "object",
+			"typeString": "TelemetryAssign",
+			"fields": {
+				"uptime_ms": {
+					"type": "number",
+					"binaryType": "i64",
+					"label": "uptime_ms",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				}
+			},
+			"label": "TelemetryAssign"
+		},
+		"Data": {
+			"type": "object",
+			"typeString": "Data",
+			"fields": {
+				"tags": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "i64",
+						"label": "tagsItem",
+						"size": 8,
+						"align": 8,
+						"popKind": "binary"
+					},
+					"label": "tags"
+				},
+				"note": {
+					"type": "string",
+					"required": false,
+					"label": "note"
+				},
+				"other": {
+					"type": "number",
+					"binaryType": "i64",
+					"required": false,
+					"label": "other",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				}
+			},
+			"label": "Data"
+		},
+		"Status": {
+			"type": "enum",
+			"typeString": "Status",
+			"options": ["Idle", "Active"],
+			"label": "Status"
+		},
+		"Device": {
+			"type": "object",
+			"typeString": "Device",
+			"fields": {
+				"id": {
+					"type": "number",
+					"binaryType": "i64",
+					"label": "id",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				}
+			},
+			"description": "Represents a connected device.",
+			"label": "Device"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

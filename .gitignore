@@ -15,3 +15,4 @@ packages/treesitter_importer/.build
 corpora
 corpus-out*
 corpus-uart*
+**/*.wasm

@@ -12,17 +12,17 @@
 }
 
 body {
-  @apply bg-brand-paper text-brand-ink dark:bg-[#0a0a0a] dark:text-brand-paper antialiased;
-  font-family: "Inter", sans-serif;
+	@apply bg-brand-paper text-brand-ink dark:bg-[#0a0a0a] dark:text-brand-paper antialiased;
+	font-family: "Inter", sans-serif;
 }
 
 /* Dodatkowe ustawienia CodeMirror, żeby zajmował całą wysokość flexa */
 .cm-editor {
-  height: 100%;
-  outline: none !important;
+	height: 100%;
+	outline: none !important;
 }
 .cm-scroller {
-  overflow: auto;
-  font-family: "JetBrains Mono", monospace;
-  font-size: 13px;
+	overflow: auto;
+	font-family: "JetBrains Mono", monospace;
+	font-size: 13px;
 }

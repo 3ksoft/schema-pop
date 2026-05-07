@@ -1,14 +1,14 @@
-import { type } from "arktype";
 import { describe, expect, test } from "bun:test";
 import * as fs from "node:fs/promises";
 import * as os from "node:os";
 import * as path from "node:path";
+import { type } from "arktype";
+import { SchemaAnalyzer } from "../src/layout/analyzer";
 import {
 	LAYOUT_JSON_SCHEMA_VERSION,
 	readLayoutPlan,
 	writeLayoutPlan,
 } from "../src/layout-io";
-import { SchemaAnalyzer } from "../src/layout/analyzer";
 import { binary } from "../src/schema/binary";
 import { fromModule } from "../src/utils/arkCodec";
 

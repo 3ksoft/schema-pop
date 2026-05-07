@@ -1,10 +1,15 @@
 /// <reference types="@types/bun" />
 import { afterAll, describe, expect, test } from "bun:test";
-import { $ } from "bun";
-import { existsSync, readFileSync, readdirSync, rmSync } from "node:fs";
-import { mkdtempSync } from "node:fs";
+import {
+	existsSync,
+	mkdtempSync,
+	readdirSync,
+	readFileSync,
+	rmSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { $ } from "bun";
 
 /**
  * Scaffold-output matrix. Runs `create-schema-pop` with several flag

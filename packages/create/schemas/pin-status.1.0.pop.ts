@@ -2,7 +2,7 @@
  * @module pin-status
  * Schema for the `pin-status` example
  */
-import { scope, binary } from "schema-pop";
+import { binary, scope } from "@schema-pop/schema";
 export const $ = scope({
 	...binary,
 	BasePin: {

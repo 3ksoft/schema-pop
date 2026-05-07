@@ -15,42 +15,45 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref } from "vue";
 
-const props = withDefaults(defineProps<{
-  multiple?: boolean;
-  label?: string;
-}>(), {
-  multiple: true,
-  label: 'Upload files'
-});
+const props = withDefaults(
+	defineProps<{
+		multiple?: boolean;
+		label?: string;
+	}>(),
+	{
+		multiple: true,
+		label: "Upload files",
+	},
+);
 
 const emit = defineEmits<{
-  (e: 'change', files: File[]): void
+	(e: "change", files: File[]): void;
 }>();
 
 const isDragging = ref(false);
 const fileInput = ref<HTMLInputElement | null>(null);
 
 const triggerFileInput = () => {
-  fileInput.value?.click();
+	fileInput.value?.click();
 };
 
 const handleDrop = (e: DragEvent) => {
-  isDragging.value = false;
-  if (e.dataTransfer?.files) {
-    emit('change', Array.from(e.dataTransfer.files));
-  }
+	isDragging.value = false;
+	if (e.dataTransfer?.files) {
+		emit("change", Array.from(e.dataTransfer.files));
+	}
 };
 
 const handleFileChange = (e: Event) => {
-  const target = e.target as HTMLInputElement;
-  if (target.files && target.files.length > 0) {
-    emit('change', Array.from(target.files));
-  }
-  // Reset input so same file can trigger change again if removed
-  if (fileInput.value) {
-    fileInput.value.value = '';
-  }
+	const target = e.target as HTMLInputElement;
+	if (target.files && target.files.length > 0) {
+		emit("change", Array.from(target.files));
+	}
+	// Reset input so same file can trigger change again if removed
+	if (fileInput.value) {
+		fileInput.value.value = "";
+	}
 };
 </script>

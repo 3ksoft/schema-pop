@@ -1,6 +1,16 @@
 {
   "profiles": [
     {
+      "name": "task",
+      "label": "task",
+      "query": "+packages/importer/src/index.ts"
+    },
+    {
+      "name": "gimli",
+      "label": "gimli",
+      "query": "+ packages/importer/gimli/**/*.{rs,cargo,json,toml}"
+    },
+    {
       "name": "core",
       "label": "core",
       "query": "+ packages/core/**/*.{ts,hpp,cpp,rs,toml,json,md}\n- packages/core/dist/**"
@@ -17,7 +27,7 @@
     },
     {
       "name": "extra-exporters",
-      "label": "extr a-exporters",
+      "label": "extra-exporters",
       "query": "+ packages/extra-exporters/**/*.{ts,hpp,cpp,rs,toml,json,md}"
     },
     {
@@ -28,7 +38,7 @@
     {
       "name": "web",
       "label": "web",
-      "query": "+ packages/web/**/*.{ts,hpp,cpp,rs,toml,json,md,html}"
+      "query": "+ packages/web/**/*.{ts,hpp,cpp,rs,toml,json,md,html,vue}"
     },
     {
       "name": "docs",
@@ -49,11 +59,6 @@
       "name": "manual_test",
       "label": "manual_test",
       "query": "+ manual_test/**/*.{ts,hpp,cpp,rs,toml,json,md,zig}"
-    },
-    {
-      "name": "task",
-      "label": "task",
-      "query": "+ packages/gimli-importer/**/*.{ts,hpp,cpp,rs,toml,json,md}\n+ packages/gimli-importer/target/**"
     }
   ],
   "projectRoot": "/home/kr/Documents/schema-pop",
@@ -69,5 +74,5 @@
   },
   "forceRoot": false,
   "syncVersion": false,
-  "version": "0.0.160"
+  "version": "0.0.183"
 }

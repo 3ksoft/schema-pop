@@ -1,0 +1,77 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.go",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"Uptime": {
+					"type": "number",
+					"binaryType": "i64",
+					"label": "Uptime",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"Status": {
+					"type": "string",
+					"label": "Status"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"DeviceId": {
+			"type": "number",
+			"binaryType": "u32",
+			"label": "DeviceId",
+			"min": 0,
+			"max": 4294967295,
+			"size": 4,
+			"align": 4,
+			"popKind": "binary"
+		},
+		"Config": {
+			"type": "object",
+			"typeString": "Config",
+			"fields": {
+				"Items": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "i64",
+						"label": "ItemsItem",
+						"size": 8,
+						"align": 8,
+						"popKind": "binary"
+					},
+					"label": "Items"
+				},
+				"Matrix": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "u8",
+						"label": "MatrixItem",
+						"min": 0,
+						"max": 255,
+						"size": 1,
+						"align": 1,
+						"popKind": "binary"
+					},
+					"minItems": 16,
+					"maxItems": 16,
+					"label": "Matrix"
+				},
+				"Ref": {
+					"type": "link",
+					"target": "Config",
+					"required": false,
+					"label": "Ref"
+				}
+			},
+			"label": "Config"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

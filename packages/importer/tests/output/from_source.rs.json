@@ -1,0 +1,322 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.rs",
+	"items": {
+		"Battery": {
+			"type": "object",
+			"typeString": "Battery",
+			"fields": {
+				"voltage_mv": {
+					"type": "number",
+					"binaryType": "u32",
+					"label": "voltage_mv",
+					"min": 0,
+					"max": 4294967295,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"current_ma": {
+					"type": "number",
+					"binaryType": "i32",
+					"label": "current_ma",
+					"min": -2147483648,
+					"max": 2147483647,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"flags": {
+					"type": "number",
+					"binaryType": "u8",
+					"label": "flags",
+					"min": 0,
+					"max": 255,
+					"size": 1,
+					"align": 1,
+					"popKind": "binary"
+				}
+			},
+			"label": "Battery"
+		},
+		"Serial": {
+			"type": "object",
+			"typeString": "Serial",
+			"fields": {
+				"bytes": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "u8",
+						"label": "bytesItem",
+						"min": 0,
+						"max": 255,
+						"size": 1,
+						"align": 1,
+						"popKind": "binary"
+					},
+					"minItems": 16,
+					"maxItems": 16,
+					"label": "bytes"
+				}
+			},
+			"label": "Serial"
+		},
+		"Bundle": {
+			"type": "object",
+			"typeString": "Bundle",
+			"fields": {
+				"maybe": {
+					"type": "number",
+					"binaryType": "u32",
+					"required": false,
+					"label": "maybe",
+					"min": 0,
+					"max": 4294967295,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"samples": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "i16",
+						"label": "samplesItem",
+						"min": -32768,
+						"max": 32767,
+						"size": 2,
+						"align": 2,
+						"popKind": "binary"
+					},
+					"label": "samples"
+				}
+			},
+			"label": "Bundle"
+		},
+		"Status": {
+			"type": "enum",
+			"typeString": "Status",
+			"options": ["Idle", "Active", "Suspended"],
+			"label": "Status"
+		},
+		"DeviceId": {
+			"type": "number",
+			"binaryType": "u32",
+			"label": "DeviceId",
+			"min": 0,
+			"max": 4294967295,
+			"size": 4,
+			"align": 4,
+			"popKind": "binary"
+		},
+		"BatteryDoc": {
+			"type": "object",
+			"typeString": "BatteryDoc",
+			"fields": {
+				"voltage_mv": {
+					"type": "number",
+					"binaryType": "u32",
+					"description": "Voltage in millivolts.",
+					"label": "voltage_mv",
+					"min": 0,
+					"max": 4294967295,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				}
+			},
+			"description": "Battery info packet.",
+			"label": "BatteryDoc"
+		},
+		"Inner": {
+			"type": "object",
+			"typeString": "Inner",
+			"fields": {
+				"v": {
+					"type": "number",
+					"binaryType": "u32",
+					"label": "v",
+					"min": 0,
+					"max": 4294967295,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				}
+			},
+			"label": "Inner"
+		},
+		"Outer": {
+			"type": "object",
+			"typeString": "Outer",
+			"fields": {
+				"inner": {
+					"type": "link",
+					"target": "Inner",
+					"label": "inner"
+				}
+			},
+			"label": "Outer"
+		},
+		"add": {
+			"type": "function",
+			"args": [
+				{
+					"name": "a",
+					"type": {
+						"type": "number",
+						"binaryType": "u32",
+						"label": "a",
+						"min": 0,
+						"max": 4294967295,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					}
+				},
+				{
+					"name": "b",
+					"type": {
+						"type": "number",
+						"binaryType": "u32",
+						"label": "b",
+						"min": 0,
+						"max": 4294967295,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					}
+				}
+			],
+			"returns": {
+				"type": "number",
+				"binaryType": "u32",
+				"label": "addReturn",
+				"min": 0,
+				"max": 4294967295,
+				"size": 4,
+				"align": 4,
+				"popKind": "binary"
+			},
+			"label": "add"
+		},
+		"cb": {
+			"type": "function",
+			"args": [
+				{
+					"name": "x",
+					"type": {
+						"type": "number",
+						"binaryType": "i32",
+						"label": "x",
+						"min": -2147483648,
+						"max": 2147483647,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					}
+				}
+			],
+			"returns": {
+				"type": "unit",
+				"label": "cbReturn"
+			},
+			"abi": "C",
+			"label": "cb"
+		},
+		"libc_sleep": {
+			"type": "function",
+			"args": [
+				{
+					"name": "secs",
+					"type": {
+						"type": "number",
+						"binaryType": "u32",
+						"label": "secs",
+						"min": 0,
+						"max": 4294967295,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					}
+				}
+			],
+			"returns": {
+				"type": "number",
+				"binaryType": "i32",
+				"label": "libc_sleepReturn",
+				"min": -2147483648,
+				"max": 2147483647,
+				"size": 4,
+				"align": 4,
+				"popKind": "binary"
+			},
+			"abi": "C",
+			"label": "libc_sleep"
+		},
+		"libc_exit": {
+			"type": "function",
+			"args": [
+				{
+					"name": "code",
+					"type": {
+						"type": "number",
+						"binaryType": "i32",
+						"label": "code",
+						"min": -2147483648,
+						"max": 2147483647,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					}
+				}
+			],
+			"returns": {
+				"type": "unit",
+				"label": "libc_exitReturn"
+			},
+			"abi": "C",
+			"label": "libc_exit"
+		},
+		"checksum": {
+			"type": "function",
+			"args": [
+				{
+					"name": "data",
+					"type": {
+						"type": "number",
+						"binaryType": "u32",
+						"label": "data",
+						"min": 0,
+						"max": 4294967295,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					}
+				}
+			],
+			"returns": {
+				"type": "number",
+				"binaryType": "u32",
+				"label": "checksumReturn",
+				"min": 0,
+				"max": 4294967295,
+				"size": 4,
+				"align": 4,
+				"popKind": "binary"
+			},
+			"description": "Compute checksum.",
+			"label": "checksum"
+		}
+	},
+	"skipped": [
+		{
+			"name": "Wrapper",
+			"reason": "generic struct"
+		},
+		{
+			"name": "id",
+			"reason": "generic function"
+		}
+	],
+	"errors": []
+}

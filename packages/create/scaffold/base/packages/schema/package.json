@@ -9,8 +9,8 @@
 	},
 	"devDependencies": {
 		"schema-pop": "latest",
-		"@schema-pop/core-exporters": "latest",
-		"@schema-pop/extra-exporters": "latest",
+		"@schema-pop/exporter": "latest",
+		"@schema-pop/exporter": "latest",
 		"@types/node": "^25.6.0"
 	}
 }

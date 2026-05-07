@@ -3,7 +3,7 @@
 		"module": "esnext",
 		"target": "es2023",
 		"lib": ["ES2023"],
-		"types": ["node"],
+		"types": [],
 		"skipLibCheck": true,
 		"moduleResolution": "bundler",
 		"allowImportingTsExtensions": true,

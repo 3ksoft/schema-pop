@@ -1,0 +1,84 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.cs",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"Uptime": {
+					"type": "number",
+					"binaryType": "i32",
+					"label": "Uptime",
+					"min": -2147483648,
+					"max": 2147483647,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"Status": {
+					"type": "string",
+					"label": "Status"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"TelemetryRecord": {
+			"type": "object",
+			"typeString": "TelemetryRecord",
+			"fields": {
+				"Uptime": {
+					"type": "number",
+					"binaryType": "i32",
+					"label": "Uptime",
+					"min": -2147483648,
+					"max": 2147483647,
+					"size": 4,
+					"align": 4,
+					"popKind": "binary"
+				},
+				"Status": {
+					"type": "string",
+					"label": "Status"
+				}
+			},
+			"label": "TelemetryRecord"
+		},
+		"Status": {
+			"type": "enum",
+			"typeString": "Status",
+			"options": ["Idle", "Active"],
+			"label": "Status"
+		},
+		"Data": {
+			"type": "object",
+			"typeString": "Data",
+			"fields": {
+				"Numbers": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "i32",
+						"label": "NumbersItem",
+						"min": -2147483648,
+						"max": 2147483647,
+						"size": 4,
+						"align": 4,
+						"popKind": "binary"
+					},
+					"label": "Numbers"
+				},
+				"Labels": {
+					"type": "array",
+					"item": {
+						"type": "string",
+						"label": "LabelsItem"
+					},
+					"label": "Labels"
+				}
+			},
+			"label": "Data"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

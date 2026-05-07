@@ -83,7 +83,7 @@ done
 
 if [ -z "$DRY_RUN" ]; then
 	echo "==> Verifying versions on npm"
-	for p in schema-pop @schema-pop/core-exporters @schema-pop/extra-exporters @schema-pop/treesitter-importer @schema-pop/clang-importer @schema-pop/importer schema-pop-import create-schema-pop; do
+	for p in schema-pop @schema-pop/exporter @schema-pop/exporter @schema-pop/importer @schema-pop/clang-importer @schema-pop/importer schema-pop-import create-schema-pop; do
 		printf "    %-35s " "$p"
 		npm view "$p" version 2>/dev/null
 	done

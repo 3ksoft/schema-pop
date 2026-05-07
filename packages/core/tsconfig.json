@@ -65,6 +65,8 @@
 		// Blocks global type pollution. Types like 'node' must be manually referenced.
 		"types": []
 	},
-	"include": ["src"],
-	"exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.bench.ts", "src/cli.ts"]
+	"include": [
+		"src",
+	],
+	"exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.bench.ts"]
 }

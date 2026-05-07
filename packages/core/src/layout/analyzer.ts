@@ -1,16 +1,17 @@
 import { type } from "arktype";
-import type { PopSchema, PopType } from "../schema/fields";
 import {
+	PopSchema,
+	PopType,
+	EnumPlan,
 	Field,
-	type EnumPlan,
-	type FieldPlan,
-	type LayoutPlan,
-	type StructPlan,
-	type TypeLayout,
-	type TypePlan,
-	type UnionPlan,
-	type VariantPlan,
-} from "../schema/layout";
+	FieldPlan,
+	LayoutPlan,
+	StructPlan,
+	TypeLayout,
+	TypePlan,
+	UnionPlan,
+	VariantPlan,
+} from "@schema-pop/schema";
 
 export interface MigrationPlan {
 	typeName: string;
@@ -29,37 +30,44 @@ export interface MigrationPlan {
 	}[];
 }
 
-export interface AnalyzerConfig {
-	wordSize?: 32 | 64;
-	autoLayout?: boolean;
-	layoutType?: "aligned" | "zero-padding" | "std140" | "std430" | "dynamic";
-	mode?: "binary" | "rich";
-}
+export const AnalyzerConfig = type({
+	wordSize: "'32' | '64' = '32'",
+	autoLayout: "boolean = true",
+	layoutType:
+		"'aligned' | 'zero-padding' | 'std140' | 'std430' | 'dynamic' | 'dbus' = 'aligned'",
+	mode: "'binary' | 'rich' = 'binary'",
+});
+export type AnalyzerConfig = typeof AnalyzerConfig.infer;
 
 export class SchemaAnalyzer {
-	private module: PopSchema;
+	private schema: PopSchema;
 	private scopeNames: string[];
 	private resolvedPlans = new Map<string, TypePlan>();
 	private visiting = new Set<string>();
 	private errors: string[] = [];
+	private warnings: string[] = [];
 	private config: AnalyzerConfig;
 	private synthEnumsByHash = new Map<string, EnumPlan>();
 	private synthEnumNames = new Set<string>();
 
-	constructor(schema: PopSchema, config: AnalyzerConfig = {}) {
+	constructor(schema: PopSchema, config?: AnalyzerConfig) {
 		this.config = {
-			wordSize: 64,
+			wordSize: "64",
 			autoLayout: true,
 			layoutType: "aligned",
 			mode: "binary",
 			...config,
 		};
-		this.module = schema;
+		this.schema = schema;
 		this.scopeNames = Object.keys(schema);
 	}
 
 	private error(msg: string) {
 		this.errors.push(msg);
+	}
+
+	private warning(msg: string) {
+		this.warnings.push(msg);
 	}
 
 	private toPascal(s: string): string {
@@ -105,6 +113,10 @@ export class SchemaAnalyzer {
 
 	public getErrors() {
 		return this.errors;
+	}
+
+	public getWarnings() {
+		return this.warnings;
 	}
 
 	private assertField(field: unknown): Field {
@@ -203,7 +215,7 @@ export class SchemaAnalyzer {
 		}
 		this.visiting.add(name);
 
-		const rawEntry = this.module[name as keyof PopSchema];
+		const rawEntry = this.schema.types[name];
 		if (!rawEntry) {
 			this.error(`Cannot resolve type ${name}`);
 			return {
@@ -216,7 +228,7 @@ export class SchemaAnalyzer {
 			};
 		}
 		if (typeof rawEntry === "string") {
-			this.error(
+			this.warning(
 				`Type ${name} is a string literal, expected a type definition.`,
 			);
 			return {
@@ -289,7 +301,7 @@ export class SchemaAnalyzer {
 			version,
 			endian,
 			autoLayout: !!this.config.autoLayout,
-			wordSize: (this.config.wordSize as 32 | 64) || 64,
+			wordSize: this.config.wordSize,
 			types: sorted,
 		};
 	}
@@ -370,13 +382,70 @@ export class SchemaAnalyzer {
 		return layout;
 	}
 
+	private getDbusLayout(field: Field): TypeLayout {
+		if (field.kind === "primitive") {
+			let size = field.size;
+			let align = field.align;
+
+			if (field.name === "bool" || field.name === "boolean") {
+				size = 4;
+				align = 4;
+			} else if (field.bitSize === 64) {
+				align = 8;
+			} else if (field.bitSize === 32 || field.name === "string") {
+				align = 4;
+			} else if (field.bitSize === 16) {
+				align = 2;
+			}
+
+			const paddedSize = Math.ceil(size / align) * align;
+			return { size, align, paddedSize };
+		}
+
+		if (field.kind === "string") {
+			const size = 4 + (field.maxLength || 0) + 1;
+			return { size, align: 4, paddedSize: Math.ceil(size / 4) * 4 };
+		}
+
+		if (field.kind === "array") {
+			const itemLayout = this.getDbusLayout(field.item);
+			const headerSize = 4;
+			const align = Math.max(4, itemLayout.align);
+			const bodySize = (field.maxLength || 0) * itemLayout.paddedSize;
+			const size = headerSize + bodySize;
+			return { size, align, paddedSize: Math.ceil(size / align) * align };
+		}
+
+		if (field.kind === "reference") {
+			const plan = this.getPlan(field.name);
+			return {
+				size: plan.size,
+				align: plan.align,
+				paddedSize: plan.paddedSize,
+			};
+		}
+
+		if (field.kind === "inlineStruct") {
+			return {
+				size: field.size,
+				align: field.align,
+				paddedSize: field.paddedSize,
+			};
+		}
+
+		return { size: 0, align: 1, paddedSize: 0 };
+	}
+
 	private getLayoutInternal(field: Field): TypeLayout {
+		if (this.config.layoutType === "dbus") {
+			return this.getDbusLayout(field);
+		}
 		if (field.kind === "unit") return { size: 0, align: 1, paddedSize: 0 };
 
 		if (field.kind === "primitive") {
 			if ("size" in field && "align" in field) {
 				let align = field.align;
-				if (this.config.wordSize === 32 && field.size >= 8) {
+				if (this.config.wordSize === "32" && field.size >= 8) {
 					align = Math.min(align, 4);
 				}
 				const paddedSize = Math.ceil(field.size / align) * align;
@@ -653,7 +722,9 @@ export class SchemaAnalyzer {
 		const finalAlign =
 			this.config.layoutType === "std140"
 				? Math.max(structAlign, 16)
-				: structAlign;
+				: this.config.layoutType === "dbus"
+					? 8
+					: structAlign;
 
 		for (let i = 0; i < fields.length; i++) {
 			const f = fields[i]!;
@@ -930,7 +1001,7 @@ export class SchemaAnalyzer {
 			return this.assertField({ kind: "any" });
 		}
 
-		this.error(`Unable to resolve field type: ${type.type}`);
+		this.warning(`Unable to resolve field type: ${type.type}`);
 		return this.assertField({
 			kind: "primitive",
 			name: "unknown",

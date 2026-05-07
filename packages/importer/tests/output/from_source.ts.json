@@ -1,0 +1,153 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.ts",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"uptime_ms": {
+					"type": "number",
+					"binaryType": "f64",
+					"label": "uptime_ms",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				},
+				"tags": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "f64",
+						"label": "tagsItem",
+						"size": 8,
+						"align": 8,
+						"popKind": "binary"
+					},
+					"label": "tags"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"I": {
+			"type": "object",
+			"typeString": "I",
+			"fields": {
+				"x": {
+					"type": "number",
+					"binaryType": "f64",
+					"label": "x",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"note": {
+					"type": "string",
+					"required": false,
+					"label": "note"
+				}
+			},
+			"label": "I"
+		},
+		"Mode": {
+			"type": "enum",
+			"typeString": "Mode",
+			"options": ["Idle", "Active", "Error", "Offline"],
+			"label": "Mode"
+		},
+		"Severity": {
+			"type": "enum",
+			"typeString": "Severity",
+			"options": ["Info", "Warn", "Error"],
+			"label": "Severity"
+		},
+		"Reading": {
+			"type": "object",
+			"typeString": "Reading",
+			"fields": {
+				"sensor_id": {
+					"type": "number",
+					"binaryType": "f64",
+					"label": "sensor_id",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"value": {
+					"type": "number",
+					"binaryType": "f64",
+					"label": "value",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				}
+			},
+			"label": "Reading"
+		},
+		"TelemetryDoc": {
+			"type": "object",
+			"typeString": "TelemetryDoc",
+			"fields": {
+				"uptime_ms": {
+					"type": "number",
+					"binaryType": "f64",
+					"description": "Monotonic clock.",
+					"label": "uptime_ms",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				}
+			},
+			"description": "Telemetry packet.",
+			"label": "TelemetryDoc"
+		},
+		"Either": {
+			"type": "any",
+			"originalType": "Foo | Bar",
+			"label": "Either"
+		},
+		"ArrayTest": {
+			"type": "object",
+			"typeString": "ArrayTest",
+			"fields": {
+				"xs": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "f64",
+						"label": "xsItem",
+						"size": 8,
+						"align": 8,
+						"popKind": "binary"
+					},
+					"label": "xs"
+				}
+			},
+			"label": "ArrayTest"
+		},
+		"Exported": {
+			"type": "object",
+			"typeString": "Exported",
+			"fields": {
+				"x": {
+					"type": "number",
+					"binaryType": "f64",
+					"label": "x",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				}
+			},
+			"label": "Exported"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

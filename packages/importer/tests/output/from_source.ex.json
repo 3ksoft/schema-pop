@@ -1,0 +1,55 @@
+{
+	"source": "packages/treesitter-importer/tests/fixtures/source.ex",
+	"items": {
+		"Telemetry": {
+			"type": "object",
+			"typeString": "Telemetry",
+			"fields": {
+				"uptime": {
+					"type": "number",
+					"binaryType": "i64",
+					"label": "uptime",
+					"size": 8,
+					"align": 8,
+					"popKind": "binary"
+				},
+				"status": {
+					"type": "string",
+					"label": "status"
+				},
+				"flags": {
+					"type": "array",
+					"item": {
+						"type": "number",
+						"binaryType": "i64",
+						"label": "flagsItem",
+						"size": 8,
+						"align": 8,
+						"popKind": "binary"
+					},
+					"label": "flags"
+				}
+			},
+			"label": "Telemetry"
+		},
+		"Config": {
+			"type": "object",
+			"typeString": "Config",
+			"fields": {
+				"items": {
+					"type": "any",
+					"originalType": "any",
+					"label": "items"
+				},
+				"tag": {
+					"type": "any",
+					"originalType": "any",
+					"label": "tag"
+				}
+			},
+			"label": "Config"
+		}
+	},
+	"skipped": [],
+	"errors": []
+}

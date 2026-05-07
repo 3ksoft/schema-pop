@@ -8,7 +8,7 @@
 // Generated files land in ./forms/ — open them to see the output.
 
 import { schemaPop, scope, binary } from "schema-pop";
-import { nuxtUi } from "@schema-pop/extra-exporters";
+import { nuxtUi } from "@schema-pop/exporter";
 
 export const $ = schemaPop(
 	{
