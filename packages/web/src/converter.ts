@@ -25,7 +25,7 @@ const EMIT_PACKAGE_BY_TYPE: Record<string, "core" | "extra"> = {
 };
 
 const wasmHook = async (name: string) => {
-	const url = `/wasm/${name}`;
+	const url = `${import.meta.env.BASE_URL}wasm/${name}`;
 	const res = await fetch(url);
 	if (!res.ok) throw new Error(`Failed to fetch ${url}`);
 	return res.arrayBuffer();

@@ -5,7 +5,7 @@
       class="border-b border-gray-200 dark:border-gray-800 bg-white/50 dark:bg-[#0a0a0a]/50 backdrop-blur-sm sticky top-0 z-10">
       <div class="container mx-auto px-4 h-16 flex items-center justify-between">
         <div class="flex items-center">
-          <img src="/logo.svg" alt="schema-pop" style="height: 15rem;" />
+          <img :src="baseUrl + 'logo.svg'" alt="schema-pop" style="height: 15rem;" />
         </div>
         <a href="https://github.com/3ksoft/schema-pop" target="_blank" rel="noopener noreferrer"
           class="text-gray-500 hover:text-gray-900 dark:hover:text-gray-200 transition-colors">
@@ -168,6 +168,8 @@ import FileUploader from './components/FileUploader.vue';
 import TargetSelector from './components/TargetSelector.vue';
 import Langs from './components/Langs.vue';
 import { analyze, convert } from './converter';
+
+const baseUrl = import.meta.env.BASE_URL;
 
 const tabs = [
   { label: 'Source', value: 'source' },
