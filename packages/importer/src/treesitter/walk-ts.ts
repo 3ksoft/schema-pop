@@ -15,8 +15,8 @@ const TS_PRIMITIVE_KEYWORDS: Record<string, PopType> = {
 
 export class TsImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Typescript",
-		supportedExtensions: [".ts", ".tsx"]
+		name: "Typescript",
+		supportedExtensions: [".ts", ".tsx"],
 	};
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode);

@@ -21,9 +21,26 @@ import { wgsl, type WgslConfig } from "./exporters/wgsl";
 import { zigMatcher, type ZigMatcherConfig } from "./exporters/zigMatcher";
 
 export type ExporterTarget =
-	| "c" | "cpp" | "go" | "md" | "random" | "rust" | "ts" | "ts-codec"
-	| "zig" | "zig-matcher" | "bf" | "brainfuck" | "glsl" | "html"
-	| "json-schema" | "mermaid" | "nuxt-ui" | "openapi" | "svg" | "wgsl";
+	| "c"
+	| "cpp"
+	| "go"
+	| "md"
+	| "random"
+	| "rust"
+	| "ts"
+	| "ts-codec"
+	| "zig"
+	| "zig-matcher"
+	| "bf"
+	| "brainfuck"
+	| "glsl"
+	| "html"
+	| "json-schema"
+	| "mermaid"
+	| "nuxt-ui"
+	| "openapi"
+	| "svg"
+	| "wgsl";
 
 export type ExporterConfigMap = {
 	c: CConfig;
@@ -53,30 +70,49 @@ export type ExporterConfigMap = {
  */
 export function getExporter<T extends ExporterTarget>(
 	target: T,
-	config?: ExporterConfigMap[T]
+	config?: ExporterConfigMap[T],
 ): ExporterPlugin<any> {
 	const cfg: any = config || {};
 	switch (target) {
-		case "c": return c(cfg);
-		case "cpp": return cpp(cfg);
-		case "go": return go(cfg);
-		case "md": return md(cfg);
-		case "random": return random(cfg);
-		case "rust": return rust(cfg);
-		case "ts": return ts(cfg);
-		case "ts-codec": return tsCodec(cfg);
-		case "zig": return zig(cfg);
-		case "zig-matcher": return zigMatcher(cfg);
+		case "c":
+			return c(cfg);
+		case "cpp":
+			return cpp(cfg);
+		case "go":
+			return go(cfg);
+		case "md":
+			return md(cfg);
+		case "random":
+			return random(cfg);
+		case "rust":
+			return rust(cfg);
+		case "ts":
+			return ts(cfg);
+		case "ts-codec":
+			return tsCodec(cfg);
+		case "zig":
+			return zig(cfg);
+		case "zig-matcher":
+			return zigMatcher(cfg);
 		case "bf":
-		case "brainfuck": return brainfuck(cfg);
-		case "glsl": return glsl(cfg);
-		case "html": return html(cfg);
-		case "json-schema": return jsonSchema(cfg);
-		case "mermaid": return mermaid(cfg);
-		case "nuxt-ui": return nuxtUi(cfg);
-		case "openapi": return openapi(cfg);
-		case "svg": return svg(cfg);
-		case "wgsl": return wgsl(cfg);
+		case "brainfuck":
+			return brainfuck(cfg);
+		case "glsl":
+			return glsl(cfg);
+		case "html":
+			return html(cfg);
+		case "json-schema":
+			return jsonSchema(cfg);
+		case "mermaid":
+			return mermaid(cfg);
+		case "nuxt-ui":
+			return nuxtUi(cfg);
+		case "openapi":
+			return openapi(cfg);
+		case "svg":
+			return svg(cfg);
+		case "wgsl":
+			return wgsl(cfg);
 		default:
 			throw new Error(`Unknown exporter target: ${target}`);
 	}
@@ -95,7 +131,7 @@ export interface ExportOptions<T extends ExporterTarget> {
 export function exportPlan<T extends ExporterTarget>(
 	plan: LayoutPlan,
 	target: T,
-	config?: ExporterConfigMap[T]
+	config?: ExporterConfigMap[T],
 ): string | Record<string, string> {
 	const plugin = getExporter(target, config);
 	const generated = plugin.generate(plan);
@@ -103,7 +139,9 @@ export function exportPlan<T extends ExporterTarget>(
 	if (typeof generated === "string") {
 		const header = plugin.getFileHeader?.() ?? "";
 		const footer = plugin.getFileFooter?.() ?? "";
-		const wrapped = plugin.wrapVersion ? plugin.wrapVersion(plan.version, generated) : generated;
+		const wrapped = plugin.wrapVersion
+			? plugin.wrapVersion(plan.version, generated)
+			: generated;
 		return header + wrapped + footer;
 	}
 
@@ -114,7 +152,7 @@ export function exportMigration<T extends ExporterTarget>(
 	from: LayoutPlan,
 	to: LayoutPlan,
 	target: T,
-	config?: ExporterConfigMap[T]
+	config?: ExporterConfigMap[T],
 ): string | Record<string, string> {
 	const plugin = getExporter(target, config);
 	return plugin.generateMigration?.(from, to) ?? "";

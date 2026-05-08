@@ -1,0 +1,7 @@
+// tsconfig.json (w głównym folderze)
+{
+  "files": [],
+  "references": [
+    { "path": "./packages/cli" },
+  ]
+}

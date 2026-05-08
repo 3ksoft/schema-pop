@@ -3,7 +3,7 @@
     {
       "name": "task",
       "label": "task",
-      "query": "+packages/importer/src/index.ts"
+      "query": "+packages/tests/core/arktype.test.ts\n+packages/tests/vault/analyzer-test.1.pop.ts"
     },
     {
       "name": "gimli",
@@ -14,6 +14,11 @@
       "name": "core",
       "label": "core",
       "query": "+ packages/core/**/*.{ts,hpp,cpp,rs,toml,json,md}\n- packages/core/dist/**"
+    },
+    {
+      "name": "tests",
+      "label": "tests",
+      "query": "+ packages/tests/**/*.{ts,hpp,cpp,rs,toml,json,md}"
     },
     {
       "name": "schema",
@@ -69,5 +74,5 @@
   },
   "forceRoot": false,
   "syncVersion": false,
-  "version": "0.0.187"
+  "version": "0.0.195"
 }

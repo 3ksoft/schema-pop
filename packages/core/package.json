@@ -1,5 +1,5 @@
 {
-	"name": "schema-pop",
+	"name": "@schema-pop/core",
 	"version": "0.1.42",
 	"type": "module",
 	"types": "./dist/index.d.ts",

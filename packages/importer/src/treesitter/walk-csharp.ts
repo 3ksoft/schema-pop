@@ -23,8 +23,8 @@ export interface WalkCSharpOptions {
 
 export class CSharpImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"C#",
-		supportedExtensions: [".cs"]
+		name: "C#",
+		supportedExtensions: [".cs"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

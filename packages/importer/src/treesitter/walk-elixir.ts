@@ -14,8 +14,8 @@ const ELIXIR_PRIMITIVES: Record<string, string> = {
 
 export class ElixirImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Elixir",
-		supportedExtensions: [".ex", ".exs"]
+		name: "Elixir",
+		supportedExtensions: [".ex", ".exs"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

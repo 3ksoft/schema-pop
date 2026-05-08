@@ -19,8 +19,8 @@ const KOTLIN_PRIMITIVES: Record<string, string> = {
 
 export class KotlinImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Kotlin",
-		supportedExtensions: [".kt"]
+		name: "Kotlin",
+		supportedExtensions: [".kt"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

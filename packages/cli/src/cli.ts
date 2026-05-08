@@ -4,17 +4,31 @@ import { homedir } from "node:os";
 import * as path from "node:path";
 import { type } from "arktype";
 import cac from "cac";
+import { SchemaAnalyzer } from "@schema-pop/core";
 import {
-	buildConfig,
+	CliParserSchema,
 	type ExporterPlugin,
-	SchemaAnalyzer,
-} from "../../core/src/index";
-import { PopSchema, CliParserSchema } from "@schema-pop/schema";
+	type PopSchema,
+} from "@schema-pop/schema";
+import { IMPORTER_REGISTRY, EXPORTER_REGISTRY } from "@schema-pop/schema";
 
 const cli = cac("schema-pop");
 
+const EXT_TO_LANG: Record<string, string> = Object.fromEntries(
+	Object.entries(IMPORTER_REGISTRY).map(([ext, lang]) => [ext, lang]),
+);
+
+const EMIT_FACTORY_BY_TYPE: Record<string, string> = Object.fromEntries(
+	Object.entries(EXPORTER_REGISTRY).map(([type, factory]) => [type, factory]),
+);
+
+const EMIT_PACKAGE_BY_TYPE: Record<string, string> = {
+	core: "core",
+	extra: "@schema-pop/exporter-extra",
+};
+
 cli
-	.command("[...args]", "Build & Convert Schemas")
+	.command("[.args...]", "Build & Convert Schemas")
 	.option("-o, --output <path>", "Output path")
 	.option("-t, --type <name>", "Target language")
 	.action(async (args, options) => {
@@ -31,15 +45,86 @@ cli
 		console.log(`🛠️ Processing ${config.inputs.length} files`);
 		const schemas = await getAllSchemas(config.inputs);
 		const combinedSchema = combineSchemas(schemas);
+		const exporterData = await loadExporter(config.target.type);
+		if (!exporterData) {
+			console.error(`Unknown target: ${config.target.type}`);
+			process.exit(2);
+		}
+
+		for (const schema of schemas) {
+			try {
+				const analyzer = new SchemaAnalyzer(schema);
+				const plan = analyzer.analyze("1.0.0");
+				const generated = await exporterData.instance.generate(plan);
+
+				const content =
+					typeof generated === "string"
+						? generated
+						: JSON.stringify(generated, null, 2);
+
+				for (const input of config.inputs) {
+					if (
+						input.path ===
+							config.inputs.find((i) => i.path === schema.name)?.path ||
+						schema.name.endsWith(".pop.json") ||
+						schema.name.endsWith(".pop.config.ts")
+					) {
+						const outName =
+							input.path.replace(/\.pop\.(ts|json|tsx)$/, "") +
+							`.${config.target.type}`;
+						const outPath =
+							config.target.path === "stdout"
+								? null
+								: config.target.path.endsWith("/")
+									? path.join(config.target.path, outName)
+									: config.target.path;
+
+						if (!outPath) {
+							console.log(`--- Result for ${input.path} ---`);
+							console.log(content);
+						} else {
+							await mkdir(path.dirname(outPath), { recursive: true });
+							await writeFile(outPath, content, "utf-8");
+							console.log(`Generated: ${outPath}`);
+						}
+					}
+				}
+			} catch (err) {
+				console.error(`Error processing ${schema.name}:`, err);
+			}
+		}
 	});
+
 cli.parse();
 
-async function getAllSchemas(inputs: InputFile[]): Promise<PopSchema[]> {
+async function getAllSchemas(inputs: { path: string }[]): Promise<PopSchema[]> {
 	const schemas: PopSchema[] = [];
 	for (const input of inputs) {
 		const importer = loadImporter();
+		try {
+			const source = await readFile(input.path, "utf-8");
+			const schema = await importer(input.path, source);
+			if (schema) schemas.push(schema);
+		} catch (e) {
+			console.error(`Failed to load ${input.path}:`, e);
+		}
 	}
 	return schemas;
+}
+
+async function combineSchemas(schemas: PopSchema[]): Promise<PopSchema> {
+	if (schemas.length === 0) return { types: {} };
+	if (schemas.length === 1) return schemas[0];
+
+	const combined: PopSchema = {
+		types: {},
+	};
+	for (const schema of schemas) {
+		for (const [name, def] of Object.entries(schema.types)) {
+			combined.types[name] = def;
+		}
+	}
+	return combined;
 }
 
 async function resolveModule(moduleName: string): Promise<any> {
@@ -90,85 +175,40 @@ async function loadExporter(
 	return { name: type, instance: factory({}) };
 }
 
-async function loadImporter() {
-	const mod = await resolveModule(`@schema-pop/importer`);
-	if (mod.fromFileName) return mod.fromFileName;
-	// old API: parseSource(lang, source) — detect lang from extension ourselves
-	const parseSource = mod.parseSource;
-	return async (filename: string, source: string) => {
-		const ext = path.extname(filename).toLowerCase();
-		const lang = EXT_TO_LANG[ext];
-		if (!lang) throw new Error(`Cannot infer language from: ${filename}`);
-		return parseSource(lang, source);
+function loadImporter(): (
+	path: string,
+	content: string,
+) => PopSchema | undefined {
+	const importerName = Object.keys(IMPORTER_REGISTRY).find(
+		(ext) => (IMPORTER_REGISTRY as Record<string, string>)[ext],
+	);
+	if (!importerName) throw new Error("No importer found");
+
+	const name =
+		Object.entries(IMPORTER_REGISTRY).find(([_, lang]) =>
+			lang === importerName ? true : false,
+		)?.[0] ?? ".ts";
+
+	return async function (
+		path: string,
+		content: string,
+	): Promise<PopSchema | undefined> {
+		const factory = EXT_TO_LANG[path.match(/\.(\w+)$/)?.[0] ?? ".ts"];
+		if (!factory) return undefined;
+
+		const importer = await resolveModule(`@schema-pop/importer-${factory}`);
+		const plugin = importer[factory];
+		if (!plugin) return undefined;
+
+		const schema = plugin({
+			name: path.match(/\.pop\.(ts|json|tsx)$/)?.[0]
+				? path.replace(/\.pop\.(ts|json|tsx)$/, "")
+				: path,
+			contents: content,
+			config: null,
+		});
+		if (schema) return schema;
+
+		return schema?.types ? schema : undefined;
 	};
-}
-
-async function build(input: string, output: string, type: Targets) {
-	const sources = new Map<string, string>();
-	const results = new Map<string, string>();
-
-	if (/[*?[\]{}]/.test(input)) {
-		for await (const file of glob(input, { cwd: "." })) {
-			sources.set(file, await readFile(file, "utf-8"));
-		}
-	} else {
-		try {
-			sources.set(path.basename(input), await readFile(input, "utf-8"));
-		} catch {
-			console.error(`File not found: ${input}`);
-			return;
-		}
-	}
-
-	const fromFileName = await loadImporter();
-	const exporterData = await loadExporter(type);
-
-	if (!exporterData) {
-		console.error(`Unknown target: ${type}`);
-		process.exit(2);
-	}
-	const getSchema = async (name: string, source: string) => {
-		if (name.endsWith(".pop.json")) return JSON.parse(source) as PopSchema;
-
-		if (name.endsWith(".config.ts")) {
-			return await buildConfig(input);
-		}
-		return await fromFileName(name, source);
-	};
-
-	for (const [name, source] of sources) {
-		try {
-			const schema = await getSchema(name, source);
-			const analyzer = new SchemaAnalyzer(schema);
-			const plan = analyzer.analyze("1.0.0");
-			const generated = await exporterData.instance.generate(plan);
-
-			const content =
-				typeof generated === "string"
-					? generated
-					: JSON.stringify(generated, null, 2);
-			results.set(name, content);
-		} catch (err) {
-			console.error(`Error processing ${name}:`, err);
-		}
-	}
-
-	for (const [name, content] of results) {
-		const outName = name.replace(/\.pop\.(ts|json|tsx)$/, "") + `.${type}`; // prosta zmiana rozszerzenia
-		const outPath =
-			output === "stdout"
-				? null
-				: output.endsWith("/")
-					? path.join(output, outName)
-					: output;
-
-		if (!outPath) {
-			console.log(`--- Result for ${name} ---`);
-			console.log(content);
-		} else {
-			await mkdir(path.dirname(outPath), { recursive: true });
-			await writeFile(outPath, content, "utf-8");
-			console.log(`Generated: ${outPath}`);
-		}
-	}
 }

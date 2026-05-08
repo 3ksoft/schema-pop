@@ -14,7 +14,7 @@ import { diffPlans } from "../migrations";
 import { ExporterTools } from "../exporterTools";
 import { cppHarness } from "./cppHarness";
 
-export interface CppConfig	extends BaseConfig {
+export interface CppConfig extends BaseConfig {
 	fieldNaming?: "camelCase";
 	typeNaming?: "PascalCase";
 	commentStyle?: "star";
@@ -88,9 +88,12 @@ export function cpp(config: CppConfig): ExporterPlugin<CppConfig> {
 			field.originalType.length > 0
 		) {
 			// Same array-suffix split as the C exporter — see c.ts splitCType.
-							const m = field.originalType.match(/^(.+?)\s*((?:\[\d*\])+)\s*$/);
-							if (m) return m[2] ? { type: m[1]!.trim(), suffix: m[2] } : { type: m[1]!.trim() };
-							return { type: field.originalType.trim() };
+			const m = field.originalType.match(/^(.+?)\s*((?:\[\d*\])+)\s*$/);
+			if (m)
+				return m[2]
+					? { type: m[1]!.trim(), suffix: m[2] }
+					: { type: m[1]!.trim() };
+			return { type: field.originalType.trim() };
 		}
 		return { type: "uint8_t", suffix: `[${fieldSize}]` };
 	}
@@ -179,7 +182,9 @@ export function cpp(config: CppConfig): ExporterPlugin<CppConfig> {
 			if (blocks.length === 0) return "";
 			return `\n// migrations: ${fromNs} → ${toNs}\n${blocks.join("\n")}`;
 		},
-		...(cfg.harness ? { getHarness: (plans: LayoutPlan[]) => cppHarness(plans) } : {}),
+		...(cfg.harness
+			? { getHarness: (plans: LayoutPlan[]) => cppHarness(plans) }
+			: {}),
 	};
 
 	function cppLiteral(value: unknown): string {

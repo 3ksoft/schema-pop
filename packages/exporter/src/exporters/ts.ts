@@ -692,15 +692,15 @@ export function ts(config: TsConfig): ExporterPlugin<TsConfig> {
 					getIndex: (files: { dest: string; schemaName: string }[]) => {
 						const lines = files
 							.map((f) => f.dest.replace(/\.[^./]+$/, ""))
-						.map((base) => {
+							.map((base) => {
 								const seg = base.includes("/")
 									? base.slice(base.lastIndexOf("/") + 1)
 									: base;
 								return `export * from "./${seg}";`;
 							});
 						return { "index.ts": lines.join("\n") + "\n" };
-					}
-			  }
+					},
+				}
 			: {}),
 		getFileFooter: () => {
 			if (dispatchEntries.length === 0) return "";

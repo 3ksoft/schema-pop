@@ -24,8 +24,8 @@ const SWIFT_PRIMITIVES: Record<string, string> = {
 
 export class SwiftImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Swift",
-		supportedExtensions: [".swift"]
+		name: "Swift",
+		supportedExtensions: [".swift"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

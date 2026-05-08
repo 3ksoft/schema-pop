@@ -1,0 +1,17 @@
+{
+	"name": "@schema-pop/tests",
+	"version": "0.1.42",
+	"description": "Import into schema-pop",
+	"type": "module",
+	"scripts": {
+		"typecheck": "tsc --noEmit",
+		"test": "bun test"
+	},
+	"dependencies": {
+		"@schema-pop/importer": "workspace:*",
+		"@schema-pop/exporter": "workspace:*",
+		"@schema-pop/schema": "workspace:*",
+		"@schema-pop/core": "workspace:*",
+		"@types/bun": "^1.3.13"
+	}
+}

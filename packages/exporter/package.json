@@ -22,8 +22,7 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@schema-pop/schema": "workspace:*",
-		"web-tree-sitter": "^0.25.0"
+		"@schema-pop/schema": "workspace:*"
 	},
 	"devDependencies": {
 		"@types/node": "^25.6.0",

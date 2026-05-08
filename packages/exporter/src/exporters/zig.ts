@@ -163,7 +163,9 @@ export function zig(config: ZigConfig): ExporterPlugin<ZigConfig> {
 			if (blocks.length === 0) return "";
 			return `\n// migrations: ${fromNs} → ${toNs}\n${blocks.join("\n")}`;
 		},
-		...(cfg.harness ? { getHarness: (plans: LayoutPlan[]) => zigHarness(plans) } : {}),
+		...(cfg.harness
+			? { getHarness: (plans: LayoutPlan[]) => zigHarness(plans) }
+			: {}),
 	};
 
 	function zigLiteral(value: unknown): string {
@@ -194,7 +196,12 @@ export function zig(config: ZigConfig): ExporterPlugin<ZigConfig> {
 				case "BinaryOp": {
 					const r = stack.pop();
 					const l = stack.pop();
-					const op = token.operator === "==" ? "==" : token.operator === "!=" ? "!=" : token.operator;
+					const op =
+						token.operator === "=="
+							? "=="
+							: token.operator === "!="
+								? "!="
+								: token.operator;
 					stack.push(`(${l} ${op} ${r})`);
 					break;
 				}

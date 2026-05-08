@@ -1,0 +1,1 @@
+{"root":["./src/ark-utils.ts","./src/index.ts","./src/arktype/fromArktype.ts","./src/arktype/index.ts","./src/arktype/shared.ts","./src/arktype/toArktype.ts","./src/layout/analyzer.ts"],"version":"6.0.3"}

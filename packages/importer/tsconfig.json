@@ -2,6 +2,7 @@
 	"compilerOptions": {
 		"module": "esnext",
 		"target": "es2023",
+		"lib": [],
 		"types": [],
 		"skipLibCheck": true,
 		"moduleResolution": "bundler",
@@ -13,8 +14,14 @@
 		"erasableSyntaxOnly": true,
 		"noFallthroughCasesInSwitch": true,
 		"strict": true,
-		"rootDir": "src/"
+		"rootDir": "src/",
+		"declaration": true,
+		"declarationMap": true
 	},
 	"include": ["src"],
-	"exclude": ["src/**/*.test.ts"]
+	"exclude": ["src/**/*.test.ts"],
+	"composite": true,
+	"references": [
+		{ "path": "../schema" }
+	]
 }

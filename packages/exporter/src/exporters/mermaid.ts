@@ -8,18 +8,18 @@ import {
 import { ExporterTools } from "../exporterTools";
 
 export const MermaidConfig = BaseConfig.and({
-  /**
-   * Wrap output in a fenced markdown block (` ```mermaid `). Defaults to
-   * true so the file renders directly on GitHub / GitLab. Set false if
-   * you want a bare `.mmd` file for the Mermaid CLI.
-   */
-  "markdownFence?": "boolean",
-  /**
-   * Mermaid orientation. `LR` (default) lays out left-to-right; `TB`
-   * (top-to-bottom) is more compact for tall, narrow graphs.
-   */
-  "direction?": "'LR' | 'TB' | 'RL' | 'BT'",
-  "title?": "string",
+	/**
+	 * Wrap output in a fenced markdown block (` ```mermaid `). Defaults to
+	 * true so the file renders directly on GitHub / GitLab. Set false if
+	 * you want a bare `.mmd` file for the Mermaid CLI.
+	 */
+	"markdownFence?": "boolean",
+	/**
+	 * Mermaid orientation. `LR` (default) lays out left-to-right; `TB`
+	 * (top-to-bottom) is more compact for tall, narrow graphs.
+	 */
+	"direction?": "'LR' | 'TB' | 'RL' | 'BT'",
+	"title?": "string",
 });
 export type MermaidConfig = typeof MermaidConfig.infer;
 

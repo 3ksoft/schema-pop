@@ -1,7 +1,8 @@
 import { scope } from "arktype";
 
 export const $logic = scope({
-	ScalarType: "'u8' | 'u16' | 'u32' | 'u64' | 'u128' | 'i8' | 'i16' | 'i32' | 'i64' | 'i128' | 'f32' | 'f64' | 'bool'",
+	ScalarType:
+		"'u8' | 'u16' | 'u32' | 'u64' | 'u128' | 'i8' | 'i16' | 'i32' | 'i64' | 'i128' | 'f32' | 'f64' | 'bool'",
 
 	ReadField: {
 		kind: "'ReadField'",
@@ -21,7 +22,8 @@ export const $logic = scope({
 
 	BinaryOp: {
 		kind: "'BinaryOp'",
-		operator: "'+' | '-' | '*' | '/' | '%' | '==' | '!=' | '>' | '<' | '>=' | '<=' | '&&' | '||' | '&' | '|' | '^' | '<<' | '>>'",
+		operator:
+			"'+' | '-' | '*' | '/' | '%' | '==' | '!=' | '>' | '<' | '>=' | '<=' | '&&' | '||' | '&' | '|' | '^' | '<<' | '>>'",
 	},
 
 	/**

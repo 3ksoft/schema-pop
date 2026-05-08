@@ -1,0 +1,42 @@
+/// <reference types="@types/bun" />
+import { describe, expect, test } from "bun:test";
+import { scope } from "arktype";
+import { binary, Renamed } from "@schema-pop/schema";
+import { zig } from "@schema-pop/exporter";
+import { analyze } from "./utils";
+
+describe("zig exporter — generateMigration", () => {
+	test("ArkType default → emits literal", () => {
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(
+			scope({ ...binary, B: { x: "u32", firmware: "u16 = 11" } }),
+			"v2",
+		);
+		const out = zig({ dest: "out.zig" }).generateMigration!(v1, v2);
+		expect(out).toContain("pub fn migrate_B_v1_to_v2(src: v1.B) v2.B");
+		expect(out).toContain(".firmware = 11,");
+	});
+
+	test("Renamed field reads from old name", () => {
+		const v1 = analyze(scope({ ...binary, B: { voltage_mv: "u32" } }), "v1");
+		const v2 = analyze(
+			scope({
+				...binary,
+				Renamed,
+				B: { voltage: "Renamed<u32, 'voltage_mv'>" },
+			}),
+			"v2",
+		);
+		const out = zig({ dest: "out.zig" }).generateMigration!(v1, v2);
+		expect(out).toContain(".voltage = src.voltage_mv,");
+	});
+
+	test("Narrowing → extern fn declaration only", () => {
+		const v1 = analyze(scope({ ...binary, B: { x: "u32" } }), "v1");
+		const v2 = analyze(scope({ ...binary, B: { x: "u16" } }), "v2");
+		const out = zig({ dest: "out.zig" }).generateMigration!(v1, v2);
+		expect(out).toContain("// schema-pop: implement");
+		expect(out).toContain("pub extern fn migrate_B_v1_to_v2");
+		expect(out).not.toContain(".x =");
+	});
+});

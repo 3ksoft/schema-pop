@@ -624,7 +624,9 @@ export function rust(config: RustConfig): ExporterPlugin<RustConfig> {
 			if (blocks.length === 0) return "";
 			return `\n// migrations: ${fromNs} → ${toNs}\n${blocks.join("\n")}`;
 		},
-		...(cfg.harness ? { getHarness: (plans: LayoutPlan[]) => rustHarness(plans) } : {}),
+		...(cfg.harness
+			? { getHarness: (plans: LayoutPlan[]) => rustHarness(plans) }
+			: {}),
 	};
 
 	function rustLiteral(value: unknown, field: Field): string {
@@ -756,7 +758,12 @@ export function rust(config: RustConfig): ExporterPlugin<RustConfig> {
 					break;
 				case "Literal": {
 					// Simple literal render. TODO: improve SharedString/Vec literal support.
-					stack.push(rustLiteral(token.value, { kind: "primitive", name: token.type } as any));
+					stack.push(
+						rustLiteral(token.value, {
+							kind: "primitive",
+							name: token.type,
+						} as any),
+					);
 					break;
 				}
 				case "UnaryOp": {
@@ -767,7 +774,12 @@ export function rust(config: RustConfig): ExporterPlugin<RustConfig> {
 				case "BinaryOp": {
 					const r = stack.pop();
 					const l = stack.pop();
-					const op = token.operator === "==" ? "==" : token.operator === "!=" ? "!=" : token.operator;
+					const op =
+						token.operator === "=="
+							? "=="
+							: token.operator === "!="
+								? "!="
+								: token.operator;
 					stack.push(`(${l} ${op} ${r})`);
 					break;
 				}

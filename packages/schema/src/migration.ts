@@ -1,4 +1,11 @@
-import { EnumVariant, Field, FieldPlan, LayoutPlan, TypePlan, VariantPlan } from "./layout";
+import {
+	EnumVariant,
+	Field,
+	FieldPlan,
+	LayoutPlan,
+	TypePlan,
+	VariantPlan,
+} from "./layout";
 import { MappingProgram } from "./mapping";
 /**
  * Diff classifier — compares two LayoutPlans (e.g., v1 vs v2) and produces

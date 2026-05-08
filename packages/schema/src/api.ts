@@ -66,9 +66,10 @@ export type Config = typeof Config.infer;
 export const CliParserSchema = type({
 	"output?": "string",
 	"type?": "string",
-	input: "string[]",
+	input: "string | string[]",
 }).pipe((data) => {
-	const parsedInputs = data.input.map((filepath) => {
+	var input = (typeof data.input === "string")? [data.input]: data.input;
+	const parsedInputs = input.map((filepath) => {
 		return InputFile({
 			path: filepath,
 			language: findLanguage(filepath),

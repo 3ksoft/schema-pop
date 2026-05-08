@@ -25,8 +25,8 @@ const RUST_PRIMITIVES: Record<string, string> = {
 
 export class RustImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Rust",
-		supportedExtensions: [".rs"]
+		name: "Rust",
+		supportedExtensions: [".rs"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

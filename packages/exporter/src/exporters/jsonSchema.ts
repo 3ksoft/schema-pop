@@ -165,10 +165,7 @@ export function jsonSchema(
 		}
 	}
 
-	function attachMeta(
-		node: JsonSchemaNode,
-		meta: any,
-	): void {
+	function attachMeta(node: JsonSchemaNode, meta: any): void {
 		// `$ref` nodes shouldn't carry sibling description / x-* keys —
 		// older JSON Schema drafts ignore them and the auto-generated
 		// arktype description ("{ x: non-negative... }") just adds noise.
@@ -294,9 +291,9 @@ export function jsonSchema(
 				title: plan.version,
 				$defs,
 			};
-		if (cfg.idBase) {
-			doc["$id"] = `${cfg.idBase.replace(/\/$/, "")}/${plan.version}.json`;
-		}
+			if (cfg.idBase) {
+				doc["$id"] = `${cfg.idBase.replace(/\/$/, "")}/${plan.version}.json`;
+			}
 			return cfg.pretty
 				? JSON.stringify(doc, null, "\t") + "\n"
 				: JSON.stringify(doc) + "\n";

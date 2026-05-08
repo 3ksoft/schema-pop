@@ -385,7 +385,9 @@ function deriveMappingProgram(
 				value: [
 					{
 						kind: "ReadField",
-						path: [change.kind === "renamed" ? change.oldName : change.from.name],
+						path: [
+							change.kind === "renamed" ? change.oldName : change.from.name,
+						],
 					},
 				],
 			});
@@ -495,14 +497,12 @@ function diffMatchedTypes(
 
 	const status = aggregateStatus(allChanges);
 	const program =
-		status === "auto"
-			? deriveMappingProgram(to, fieldChanges)
-			: undefined;
-			
-	if(!program) throw new Error("Error! Could not generate program")
+		status === "auto" ? deriveMappingProgram(to, fieldChanges) : undefined;
+
+	if (!program) throw new Error("Error! Could not generate program");
 
 	return baseRenamed
-		?{
+		? {
 				kind: "renamed",
 				from,
 				to,

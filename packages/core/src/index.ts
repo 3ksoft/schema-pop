@@ -4,4 +4,4 @@ export {
 	fromArktype,
 	fromModule,
 	toArktype,
-} from "./utils/arkCodec";
+} from "./arktype";

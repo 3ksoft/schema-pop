@@ -40,6 +40,7 @@ fi
 # tree-sitter-typescript ships both `typescript/` and `tsx/`); the
 # fourth field tells the build step which subdir to `cd` into.
 GRAMMARS=(
+	"zig|https://github.com/tree-sitter-grammars/tree-sitter-zig|ZIG_REV|"
 	"rust|https://github.com/tree-sitter/tree-sitter-rust|RUST_REV|"
 	"c|https://github.com/tree-sitter/tree-sitter-c|C_REV|"
 	"cpp|https://github.com/tree-sitter/tree-sitter-cpp|CPP_REV|"

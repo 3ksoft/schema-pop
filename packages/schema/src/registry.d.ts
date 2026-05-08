@@ -1,0 +1,45 @@
+export declare const IMPORTER_REGISTRY: {
+    ".ts": string;
+    ".tsx": string;
+    ".rs": string;
+    ".c": string;
+    ".h": string;
+    ".cpp": string;
+    ".cc": string;
+    ".hpp": string;
+    ".go": string;
+    ".py": string;
+    ".java": string;
+    ".cs": string;
+    ".kt": string;
+    ".swift": string;
+    ".php": string;
+    ".dart": string;
+    ".scala": string;
+    ".ex": string;
+    ".exs": string;
+    ".m": string;
+};
+export declare const EXPORTER_REGISTRY: {
+    readonly bf: "extra";
+    readonly c: "core";
+    readonly cpp: "core";
+    readonly glsl: "extra";
+    readonly go: "core";
+    readonly html: "extra";
+    readonly "json:random": "core";
+    readonly "json:schema": "extra";
+    readonly md: "core";
+    readonly "md:mermaid": "extra";
+    readonly rust: "core";
+    readonly svg: "extra";
+    readonly "ts:codec": "core";
+    readonly "ts:arktype": "core";
+    readonly ts: "core";
+    readonly "vue:nuxt": "extra";
+    readonly wgsl: "extra";
+    readonly "zig:matcher": "extra";
+    readonly zig: "core";
+};
+export declare const BINARY_METADATA: Record<string, Record<string, unknown>>;
+//# sourceMappingURL=registry.d.ts.map

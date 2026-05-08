@@ -14,8 +14,8 @@ const PYTHON_PRIMITIVES: Record<string, string> = {
 
 export class PythonImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Python",
-		supportedExtensions: [".py"]
+		name: "Python",
+		supportedExtensions: [".py"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

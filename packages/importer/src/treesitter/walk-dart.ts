@@ -14,8 +14,8 @@ const DART_PRIMITIVES: Record<string, string> = {
 
 export class DartImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Dart",
-		supportedExtensions: [".dart"]
+		name: "Dart",
+		supportedExtensions: [".dart"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

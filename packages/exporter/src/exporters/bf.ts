@@ -24,7 +24,7 @@ function stringToBF(str: string): string {
 export const BrainfuckConfig = BaseConfig.and({
 	"harness?": "boolean",
 });
-export type BrainfuckConfig = typeof BrainfuckConfig.infer
+export type BrainfuckConfig = typeof BrainfuckConfig.infer;
 
 export function brainfuck(
 	config: BrainfuckConfig,
@@ -43,6 +43,8 @@ export function brainfuck(
 			}
 			return stringToBF(output);
 		},
-		...(cfg.harness ? { getHarness: (_plans: LayoutPlan[]) => brainfuckHarness() } : {}),
+		...(cfg.harness
+			? { getHarness: (_plans: LayoutPlan[]) => brainfuckHarness() }
+			: {}),
 	};
 }

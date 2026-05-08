@@ -14,7 +14,7 @@
 		"allowUnusedLabels": false,
 		"noImplicitOverride": true,
 		"noImplicitThis": true,
-		// "noUnusedLocals": true,
+		"noUnusedLocals": false,
 		"noUnusedParameters": true,
 		"noUncheckedSideEffectImports": true,
 		"isolatedModules": true,
@@ -24,10 +24,15 @@
 		"noEmitOnError": true,
 		"skipLibCheck": true,
 		"declaration": true,
+		"declarationMap": true,
 		"rootDir": "./src",
 		"stripInternal": true,
 		"types": []
 	},
 	"include": ["src"],
-	"exclude": ["src/**/*.test.ts", "lab/**"]
+	"exclude": ["src/**/*.test.ts", "lab/**"],
+	"composite": true,
+	"references": [
+		{ "path": "../schema" }
+	]
 }

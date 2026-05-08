@@ -26,8 +26,8 @@ const GO_PRIMITIVES: Record<string, string> = {
 
 export class GoImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Go",
-		supportedExtensions: [".go"]
+		name: "Go",
+		supportedExtensions: [".go"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

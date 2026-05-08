@@ -44,10 +44,10 @@ export class DocTracker {
 }
 
 const ImporterMetadata = type({
-	name:"string",
+	name: "string",
 	supportedExtensions: "string[] > 0",
-	"description?":"string",
-})
+	"description?": "string",
+});
 export type ImporterMetadata = typeof ImporterMetadata.infer;
 
 export abstract class BaseImporter {

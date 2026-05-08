@@ -19,8 +19,8 @@ const OBJC_PRIMITIVES: Record<string, string> = {
 
 export class ObjcImporter extends BaseImporter {
 	static readonly importerInfo = {
-		name:"Objective-C",
-		supportedExtensions: [".h", ".m"]
+		name: "Objective-C",
+		supportedExtensions: [".h", ".m"],
 	};
 
 	public walkTree(tree: Tree): WalkResult {

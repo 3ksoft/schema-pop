@@ -35,7 +35,7 @@ export const AnalyzerConfig = type({
 	autoLayout: "boolean = true",
 	layoutType:
 		"'aligned' | 'zero-padding' | 'std140' | 'std430' | 'dynamic' | 'dbus' = 'aligned'",
-	mode: "'binary' | 'rich' = 'binary'",
+	mode: "'binary' | 'rich' = 'rich'",
 });
 export type AnalyzerConfig = typeof AnalyzerConfig.infer;
 
@@ -59,7 +59,7 @@ export class SchemaAnalyzer {
 			...config,
 		};
 		this.schema = schema;
-		this.scopeNames = Object.keys(schema);
+		this.scopeNames = Object.keys(schema.types);
 	}
 
 	private error(msg: string) {

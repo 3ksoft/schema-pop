@@ -401,8 +401,8 @@ export function go(config: GoConfig = {}): ExporterPlugin<GoConfig> {
 						const stripped = code.replace(/^package [^\n]*\n+/, "");
 						const stripped2 = stripped.replace(/^import [^\n]*\n+/, "");
 						return `// ─── version: ${version} ─────────────────────────\n${stripped2}`;
-					}
-			  }
+					},
+				}
 			: {}),
 		generateMigration: (fromPlan: LayoutPlan, toPlan: LayoutPlan) => {
 			if (!cfg.versionNamespace) {
@@ -430,8 +430,8 @@ export function go(config: GoConfig = {}): ExporterPlugin<GoConfig> {
 							plans,
 							packageName(plans[0]!),
 							cfg.versionNamespace ?? false,
-						)
-			  }
+						),
+				}
 			: {}),
 	};
 
@@ -502,7 +502,12 @@ export function go(config: GoConfig = {}): ExporterPlugin<GoConfig> {
 				case "BinaryOp": {
 					const r = stack.pop();
 					const l = stack.pop();
-					const op = token.operator === "==" ? "==" : token.operator === "!=" ? "!=" : token.operator;
+					const op =
+						token.operator === "=="
+							? "=="
+							: token.operator === "!="
+								? "!="
+								: token.operator;
 					stack.push(`(${l} ${op} ${r})`);
 					break;
 				}

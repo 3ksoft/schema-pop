@@ -1,0 +1,41 @@
+{
+	"compilerOptions": {
+		"target": "esnext",
+		"lib": ["esnext"],
+		"module": "esnext",
+		"moduleResolution": "bundler",
+		"strict": true,
+		"noUncheckedIndexedAccess": true,
+		"noPropertyAccessFromIndexSignature": true,
+		"exactOptionalPropertyTypes": true,
+		"noImplicitReturns": true,
+		"noFallthroughCasesInSwitch": true,
+		"allowUnreachableCode": false,
+		"allowUnusedLabels": false,
+		"noImplicitOverride": true,
+		"noImplicitThis": true,
+		"noUnusedLocals": true,
+		"noUnusedParameters": true,
+		"noUncheckedSideEffectImports": true,
+		"isolatedModules": true,
+		"verbatimModuleSyntax": true,
+		"erasableSyntaxOnly": true,
+		"forceConsistentCasingInFileNames": true,
+		"noEmitOnError": true,
+		"skipLibCheck": true,
+
+		"declaration": true,
+		"declarationMap": true,
+		"rootDir": "./src",
+		"stripInternal": true,
+		"types": ["node"]
+	},
+	"include": ["src"],
+	"exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.bench.ts"],
+	"composite": true,
+	"references": [
+		{ "path": "../core" },
+		{ "path": "../importer" },
+		{ "path": "../exporter" }
+	]
+}

@@ -8,9 +8,9 @@ import type {
 	TypeDiff,
 	Token,
 	ScalarType,
-	BaseConfig
+	BaseConfig,
 } from "@schema-pop/schema";
-import {  ExporterTools } from "./../index";
+import { ExporterTools } from "./../index";
 
 export interface CConfig
 	extends Omit<BaseConfig, "fieldNaming" | "typeNaming" | "commentStyle"> {
@@ -111,7 +111,7 @@ export function c(config: CConfig): ExporterPlugin<CConfig> {
 					typeof field.originalType === "string" &&
 					field.originalType.length > 0
 				) {
-					return {type: field.originalType};
+					return { type: field.originalType };
 				}
 				return { type: "uint8_t", suffix: `[${fieldSize}]` };
 			}
@@ -279,6 +279,6 @@ export function c(config: CConfig): ExporterPlugin<CConfig> {
 			`static inline ${sig} {\n` +
 			`${indent()}*dst = *(const ${toTypeName} *)src;\n` +
 			`}\n`
-		)
+		);
 	}
 }

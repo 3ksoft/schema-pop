@@ -1,5 +1,5 @@
 {
-"compilerOptions": {
+	"compilerOptions": {
 		"target": "esnext",
 		"lib": ["esnext"],
 		"module": "esnext",
@@ -24,10 +24,12 @@
 		"noEmitOnError": true,
 		"skipLibCheck": true,
 		"declaration": true,
+		"declarationMap": true,
 		"rootDir": "./src",
 		"stripInternal": true,
 		"types": []
 	},
 	"include": ["src"],
-	"exclude": ["src/**/*.test.ts", "lab/**", "scripts/**"]
+	"exclude": ["src/**/*.test.ts", "lab/**", "scripts/**"],
+	"composite": true
 }
