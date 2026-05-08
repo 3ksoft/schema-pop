@@ -9,7 +9,7 @@ import {
 	type ExporterPlugin,
 	SchemaAnalyzer,
 } from "../../core/src/index";
-import type { PopSchema } from "./schema";
+import { PopSchema, CliParserSchema } from "@schema-pop/schema";
 
 const cli = cac("schema-pop");
 

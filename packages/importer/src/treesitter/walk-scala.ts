@@ -18,6 +18,11 @@ const SCALA_PRIMITIVES: Record<string, string> = {
 };
 
 export class ScalaImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"Scala",
+		supportedExtensions: [".scala"]
+	};
+
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode);
 		return this.finalize();

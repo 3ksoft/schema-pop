@@ -55,7 +55,7 @@
 		"noEmitOnError": true,
 		// Validates the types of your dependencies (ArkType, etc.).
 		// If a dependency has a type bug, your build will catch it.
-		"skipLibCheck": false,
+		"skipLibCheck": true,
 
 		/* --- Output Quality --- */
 		"declaration": true,

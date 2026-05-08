@@ -13,6 +13,11 @@ const PHP_PRIMITIVES: Record<string, string> = {
 };
 
 export class PhpImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"PHP",
+		supportedExtensions: [".php"]
+	};
+
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode, "");
 		return this.finalize();

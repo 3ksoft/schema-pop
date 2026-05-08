@@ -1,4 +1,5 @@
-import {EnumVariant, Field, FieldPlan, LayoutPlan, TypePlan, VariantPlan} from "./layout"
+import { EnumVariant, Field, FieldPlan, LayoutPlan, TypePlan, VariantPlan } from "./layout";
+import { MappingProgram } from "./mapping";
 /**
  * Diff classifier — compares two LayoutPlans (e.g., v1 vs v2) and produces
  * a structured description of every change. Per-language emit passes consume
@@ -84,6 +85,7 @@ export type TypeDiff =
 			variantChanges: VariantChange[];
 			aliasChange?: { from: Field; to: Field; status: DiffStatus };
 			status: DiffStatus;
+			program?: MappingProgram;
 	  }
 	| {
 			kind: "changed";
@@ -93,6 +95,7 @@ export type TypeDiff =
 			variantChanges: VariantChange[];
 			aliasChange?: { from: Field; to: Field; status: DiffStatus };
 			status: DiffStatus;
+			program?: MappingProgram;
 	  };
 
 export type PlanDiff = {

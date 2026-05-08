@@ -22,6 +22,11 @@ export interface WalkCSharpOptions {
 }
 
 export class CSharpImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"C#",
+		supportedExtensions: [".cs"]
+	};
+
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode, "");
 		return this.finalize();

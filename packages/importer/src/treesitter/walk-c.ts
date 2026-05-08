@@ -85,6 +85,11 @@ function findFirstChild(node: TSNode, types: string[]): TSNode | null {
 }
 
 export class CImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"C",
+		supportedExtensions: [".h", ".c", ".cc", ".cxx", ".cpp", ".hxx", ".hpp"]
+	};
+
 	private allowClass: boolean;
 
 	constructor(

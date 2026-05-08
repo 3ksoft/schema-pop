@@ -1,5 +1,5 @@
 import { parseSource } from "@schema-pop/importer";
-import type { FieldPlan, LayoutPlan, StructPlan } from "schema-pop";
+import type { FieldPlan, LayoutPlan, StructPlan } from "@schema-pop/schema";
 import type { Node } from "web-tree-sitter";
 
 const C_TYPES: Record<string, string> = {

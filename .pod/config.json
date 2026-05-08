@@ -16,19 +16,14 @@
       "query": "+ packages/core/**/*.{ts,hpp,cpp,rs,toml,json,md}\n- packages/core/dist/**"
     },
     {
-      "name": "create",
-      "label": "create",
-      "query": "+ packages/create/**/*.{ts,hpp,cpp,rs,toml,json,md}"
+      "name": "schema",
+      "label": "schema",
+      "query": "+ packages/schema/src/**/*.{ts,hpp,cpp,rs,toml,json,md}"
     },
     {
-      "name": "core-exporters",
-      "label": "core-exporters",
-      "query": "+ packages/core-exporters/**/*.{ts,hpp,cpp,rs,toml,json,md}"
-    },
-    {
-      "name": "extra-exporters",
-      "label": "extra-exporters",
-      "query": "+ packages/extra-exporters/**/*.{ts,hpp,cpp,rs,toml,json,md}"
+      "name": "exporters",
+      "label": "exporters",
+      "query": "+ packages/exporter/**/*.{ts,hpp,cpp,rs,toml,json,md}"
     },
     {
       "name": "treesitter_importer",
@@ -74,5 +69,5 @@
   },
   "forceRoot": false,
   "syncVersion": false,
-  "version": "0.0.183"
+  "version": "0.0.187"
 }

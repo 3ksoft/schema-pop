@@ -1,4 +1,4 @@
-import { FieldPlan, LayoutPlan, StructPlan } from "schema-pop";
+import { FieldPlan, LayoutPlan, StructPlan } from "@schema-pop/schema";
 import { Node } from "web-tree-sitter";
 
 const RUST_PTR_TYPES: Record<string, string> = {

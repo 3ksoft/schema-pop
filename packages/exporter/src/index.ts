@@ -1,3 +1,2 @@
-export * from "./schema";
-export * from "./migrations";
-export * from "./exporter-tools";
+export * from "./migrations"
+export * from "./exporters"

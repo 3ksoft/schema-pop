@@ -1,4 +1,4 @@
-import type { LayoutPlan } from "schema-pop";
+import type { LayoutPlan } from "@schema-pop/schema";
 /**
  * Compiles a TypeScript migration function (erasable-syntax, `return { ... }`
  * body) into a C function that operates on raw byte buffers using the field

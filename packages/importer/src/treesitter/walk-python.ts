@@ -13,6 +13,11 @@ const PYTHON_PRIMITIVES: Record<string, string> = {
 };
 
 export class PythonImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"Python",
+		supportedExtensions: [".py"]
+	};
+
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode);
 		return this.finalize();

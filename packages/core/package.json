@@ -20,9 +20,6 @@
 		"compiler",
 		"codegen"
 	],
-	"bin": {
-		"schema-pop": "./dist/cli.js"
-	},
 	"scripts": {
 		"build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --packages external && tsc --declaration --emitDeclarationOnly --outDir dist --noEmit false --skipLibCheck",
 		"typecheck": "tsc --noEmit",

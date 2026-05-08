@@ -10,7 +10,7 @@
  */
 
 import { type Type as ArkType, Module, type } from "arktype";
-import { PopSchema, type PopType } from "../../../schema/src";
+import { PopSchema, type PopType } from "@schema-pop/schema";
 // ── getArkType ────────────────────────────────────────────────────────────────
 
 /**

@@ -13,7 +13,10 @@ import {
 	type FieldChange,
 	type PlanDiff,
 	type TypeDiff,
-	type VariantChange
+	type VariantChange,
+	type MappingProgram,
+	type ScalarType,
+	type FieldAssignment,
 } from "@schema-pop/schema";
 
 function primitiveRank(name: string): number | undefined {
@@ -359,6 +362,63 @@ function aggregateStatus(items: { status: DiffStatus }[]): DiffStatus {
 	return "auto";
 }
 
+function deriveMappingProgram(
+	toType: TypePlan,
+	fieldChanges: FieldChange[],
+): MappingProgram | undefined {
+	if (toType.kind !== "struct") return undefined;
+
+	const assignments: FieldAssignment[] = [];
+
+	for (const f of toType.fields) {
+		if (f.type.kind === "unit") continue;
+		const change = fieldChanges.find((c) => {
+			if (c.kind === "added") return c.field.name === f.name;
+			if (c.kind === "renamed") return c.to.name === f.name;
+			return "to" in c && c.to.name === f.name;
+		});
+
+		if (change?.kind === "renamed" || change?.kind === "type-widened") {
+			assignments.push({
+				kind: "FieldAssignment",
+				targetField: f.name,
+				value: [
+					{
+						kind: "ReadField",
+						path: [change.kind === "renamed" ? change.oldName : change.from.name],
+					},
+				],
+			});
+		} else if (change?.kind === "added") {
+			if (change.default.kind === "literal") {
+				assignments.push({
+					kind: "FieldAssignment",
+					targetField: f.name,
+					value: [
+						{
+							kind: "Literal",
+							value: change.default.value as any,
+							type: (f.type as any).name as ScalarType,
+						},
+					],
+				});
+			}
+		} else if (!change) {
+			// Unchanged field - simple read
+			assignments.push({
+				kind: "FieldAssignment",
+				targetField: f.name,
+				value: [{ kind: "ReadField", path: [f.name] }],
+			});
+		}
+	}
+
+	return {
+		kind: "MappingProgram",
+		assignments,
+	};
+}
+
 /**
  * Diff a single (from, to) type pair already matched by name or via Renamed.
  * Returns either an "unchanged", "renamed", or "changed" TypeDiff.
@@ -434,9 +494,15 @@ function diffMatchedTypes(
 	}
 
 	const status = aggregateStatus(allChanges);
+	const program =
+		status === "auto"
+			? deriveMappingProgram(to, fieldChanges)
+			: undefined;
+			
+	if(!program) throw new Error("Error! Could not generate program")
 
 	return baseRenamed
-		? {
+		?{
 				kind: "renamed",
 				from,
 				to,
@@ -445,6 +511,7 @@ function diffMatchedTypes(
 				variantChanges,
 				...(aliasChange ? { aliasChange } : {}),
 				status,
+				program,
 			}
 		: {
 				kind: "changed",
@@ -454,6 +521,7 @@ function diffMatchedTypes(
 				variantChanges,
 				...(aliasChange ? { aliasChange } : {}),
 				status,
+				program,
 			};
 }
 

@@ -1,0 +1,50 @@
+{
+	"name": "schema-pop",
+	"version": "0.1.42",
+	"type": "module",
+	"types": "./dist/index.d.ts",
+	"license": "MIT",
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/3ksoft/schema-pop.git"
+	},
+	"bugs": {
+		"url": "https://github.com/3ksoft/schema-pop/issues"
+	},
+	"homepage": "https://github.com/3ksoft/schema-pop#readme",
+	"keywords": [
+		"schema",
+		"serialization",
+		"binary",
+		"layout",
+		"compiler",
+		"codegen"
+	],
+	"bin": {
+		"schema-pop": "./dist/cli.js"
+	},
+	"scripts": {
+		"build": "rm -rf dist && bun build ./src/index.ts --outdir ./dist --packages external && tsc --declaration --emitDeclarationOnly --outDir dist --noEmit false --skipLibCheck",
+		"typecheck": "tsc --noEmit",
+		"test": "bun test",
+		"bench": "bun run src/codec/pop.bench.ts"
+	},
+	"dependencies": {
+		"@schema-pop/schema": "workspace:*",
+		"@ark/schema": "0.56.0",
+		"arktype": "2.2.0"
+	},
+	"devDependencies": {
+		"typescript": "6.0.3",
+		"@types/node":"^25.6.2"
+	},
+	"exports": {
+		".": {
+			"import": "./dist/index.js"
+		}
+	},
+	"files": [
+		"dist",
+		"src"
+	]
+}

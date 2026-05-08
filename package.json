@@ -7,7 +7,12 @@
 		"docs/dogfood"
 	],
 	"scripts": {
-		"build": "cd packages/core && bun run build && cd ../core-exporters && bun run build && cd ../extra-exporters && bun run build && cd ../.. && bun run docs:dogfood",
+		"prebuild":"bun packages/schema/scripts/build_registry.ts",
+		"build:schema":"cd packages/schema && bun run build && cd ../..",
+		"build:exporter":"cd packages/exporter && bun run build && cd ../..",
+		"build:importer":"cd packages/importer && bun run build && cd ../..",
+		"build:core":"cd packages/core && bun run build && cd ../..",
+		"build": "bun build:schema && bun run build:importer && bun build:exporter && bun run build:core && bun run docs:dogfood",
 		"docs:dogfood": "cd docs/dogfood && bun run ../../packages/core/src/cli.ts",
 		"typecheck": "cd packages/core && bun run typecheck && cd ../core-exporters && bun run typecheck && cd ../extra-exporters && bun run typecheck && cd ../create && bun run typecheck && cd ../treesitter-importer && bun run typecheck && cd ../clang_importer && bun run typecheck && cd ../importer && bun run typecheck",
 		"test": "cd packages/core && bun test && cd ../create && bun test",

@@ -18,6 +18,11 @@ const JAVA_PRIMITIVES: Record<string, string> = {
 };
 
 export class JavaImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"Java",
+		supportedExtensions: [".java"]
+	};
+
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode);
 		return this.finalize();

@@ -18,6 +18,11 @@ const KOTLIN_PRIMITIVES: Record<string, string> = {
 };
 
 export class KotlinImporter extends BaseImporter {
+	static readonly importerInfo = {
+		name:"Kotlin",
+		supportedExtensions: [".kt"]
+	};
+
 	public walkTree(tree: Tree): WalkResult {
 		this.visit(tree.rootNode, "");
 		return this.finalize();
