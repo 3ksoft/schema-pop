@@ -10,7 +10,7 @@ import type {
 	ScalarType,
 	BaseConfig,
 } from "@schema-pop/schema";
-import { ExporterTools } from "./../index";
+import { ExporterTools } from "../exporterTools";
 
 export interface CConfig
 	extends Omit<BaseConfig, "fieldNaming" | "typeNaming" | "commentStyle"> {

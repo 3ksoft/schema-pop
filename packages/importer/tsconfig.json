@@ -16,12 +16,10 @@
 		"strict": true,
 		"rootDir": "src/",
 		"declaration": true,
-		"declarationMap": true
+		"declarationMap": true,
+		"composite": true,
+
 	},
 	"include": ["src"],
-	"exclude": ["src/**/*.test.ts"],
-	"composite": true,
-	"references": [
-		{ "path": "../schema" }
-	]
+	"exclude": ["src/**/*.test.ts"]
 }

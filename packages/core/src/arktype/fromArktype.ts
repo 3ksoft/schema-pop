@@ -40,10 +40,7 @@ export function fromArktype(t: ArkType, opts: FromArktypeOpts = {}): PopType {
 export function fromModule(module: Module): PopSchema {
 	const fields: Record<string, PopType> = {};
 	for (const [name, t] of Object.entries(module)) {
-		// ArkType instances are functions or objects with a .json property
-		if (t && (typeof t === "function" || typeof t === "object") && "json" in t) {
-			fields[name] = fromArktype(t as any);
-		}
+		fields[name] = fromArktype(t as any);
 	}
 	return {
 		types: fields,

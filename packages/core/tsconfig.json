@@ -61,12 +61,13 @@
 		"declaration": true,
 		"declarationMap": true,
 		"rootDir": "./src",
+		"outDir":"./dist",
 		// Prevents exposing internal library details in the generated .d.ts files.
 		"stripInternal": true,
 		// Blocks global type pollution. Types like 'node' must be manually referenced.
-		"types": []
+		"types": [],
+		"composite": true
 	},
 	"include": ["src"],
 	"exclude": ["dist", "node_modules", "**/*.test.ts", "**/*.bench.ts"],
-	"composite": true
 }

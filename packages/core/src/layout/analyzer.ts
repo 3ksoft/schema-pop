@@ -61,6 +61,64 @@ export class SchemaAnalyzer {
 		this.schema = schema;
 		this.scopeNames = Object.keys(schema.types);
 	}
+	
+	public analyze(version: string, endian: "le" | "be" = "le"): LayoutPlan {
+		const names = this.scopeNames.filter(
+			(n) => !this.getBuiltinPrimitive(n) && n !== "Binary" && n !== "Describe",
+		);
+
+		for (const name of names) {
+			this.getPlan(name);
+		}
+
+		const sorted: TypePlan[] = [];
+		const visited = new Set<string>();
+
+		const visit = (name: string) => {
+			if (visited.has(name)) return;
+			visited.add(name);
+			const plan = this.resolvedPlans.get(name);
+			if (plan) {
+				const deps = new Set<string>();
+				const addDeps = (field: Field) => {
+					if (field.kind === "reference") deps.add(field.name);
+					else if (field.kind === "array") addDeps(field.item);
+					else if (field.kind === "optional") addDeps(field.inner);
+					else if (field.kind === "map") addDeps(field.value);
+				};
+				if (plan.kind === "struct") plan.fields.forEach((f) => addDeps(f.type));
+				else if (plan.kind === "union")
+					plan.variants.forEach((v) => addDeps(v.type));
+				else if (plan.kind === "alias") addDeps(plan.type);
+				for (const dep of deps) visit(dep);
+				sorted.push(plan);
+			}
+		};
+
+		for (const name of names) visit(name);
+
+		for (const synth of this.synthEnumsByHash.values()) {
+			if (!visited.has(synth.name)) {
+				sorted.unshift(synth);
+				visited.add(synth.name);
+			}
+		}
+
+		if (this.errors.length > 0) {
+			throw new Error(
+				`Schema analysis failed with ${this.errors.length} errors:\n` +
+					this.errors.map((e) => `  - ${e}`).join("\n"),
+			);
+		}
+
+		return {
+			version,
+			endian,
+			autoLayout: !!this.config.autoLayout,
+			wordSize: this.config.wordSize,
+			types: sorted,
+		};
+	}
 
 	private error(msg: string) {
 		this.errors.push(msg);
@@ -246,64 +304,6 @@ export class SchemaAnalyzer {
 		this.resolvedPlans.set(name, plan);
 		this.visiting.delete(name);
 		return plan;
-	}
-
-	public analyze(version: string, endian: "le" | "be" = "le"): LayoutPlan {
-		const names = this.scopeNames.filter(
-			(n) => !this.getBuiltinPrimitive(n) && n !== "Binary" && n !== "Describe",
-		);
-
-		for (const name of names) {
-			this.getPlan(name);
-		}
-
-		const sorted: TypePlan[] = [];
-		const visited = new Set<string>();
-
-		const visit = (name: string) => {
-			if (visited.has(name)) return;
-			visited.add(name);
-			const plan = this.resolvedPlans.get(name);
-			if (plan) {
-				const deps = new Set<string>();
-				const addDeps = (field: Field) => {
-					if (field.kind === "reference") deps.add(field.name);
-					else if (field.kind === "array") addDeps(field.item);
-					else if (field.kind === "optional") addDeps(field.inner);
-					else if (field.kind === "map") addDeps(field.value);
-				};
-				if (plan.kind === "struct") plan.fields.forEach((f) => addDeps(f.type));
-				else if (plan.kind === "union")
-					plan.variants.forEach((v) => addDeps(v.type));
-				else if (plan.kind === "alias") addDeps(plan.type);
-				for (const dep of deps) visit(dep);
-				sorted.push(plan);
-			}
-		};
-
-		for (const name of names) visit(name);
-
-		for (const synth of this.synthEnumsByHash.values()) {
-			if (!visited.has(synth.name)) {
-				sorted.unshift(synth);
-				visited.add(synth.name);
-			}
-		}
-
-		if (this.errors.length > 0) {
-			throw new Error(
-				`Schema analysis failed with ${this.errors.length} errors:\n` +
-					this.errors.map((e) => `  - ${e}`).join("\n"),
-			);
-		}
-
-		return {
-			version,
-			endian,
-			autoLayout: !!this.config.autoLayout,
-			wordSize: this.config.wordSize,
-			types: sorted,
-		};
 	}
 
 	public static analyzeMigration(

@@ -16,3 +16,5 @@ corpora
 corpus-out*
 corpus-uart*
 **/*.wasm
+**/tsconfig.tsbuildinfo
+**/dist

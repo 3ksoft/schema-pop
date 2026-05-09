@@ -26,8 +26,8 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@types/xml2js": "^0.4.14",
 		"@schema-pop/schema": "workspace:*",
+		"@types/xml2js": "^0.4.14",
 		"web-tree-sitter": "^0.26.8",
 		"xml2js": "^0.6.2"
 	}
