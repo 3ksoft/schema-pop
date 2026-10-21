@@ -291,6 +291,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 				val: string,
 				rawOff: string,
 				visited: Set<string> = new Set(),
+				writeScope: number = 0,
 			): string => {
 				const off = foldOffset(rawOff);
 				switch (f.kind) {
@@ -318,7 +319,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 							const t: any = typeByName.get(f.name)!;
 							const sub = new Set(visited);
 							sub.add(f.name);
-							if (t.kind === "alias") return genWrite(t.type, val, off, sub);
+							if (t.kind === "alias") return genWrite(t.type, val, off, sub, writeScope);
 							return `{ ${t.fields
 								.map((sf: any) =>
 									genWrite(
@@ -326,6 +327,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 										`${val}.${fieldName(sf.name)}`,
 										`${off} + ${sf.offset}`,
 										sub,
+										writeScope,
 									),
 								)
 								.join(" ")} }`;
@@ -358,6 +360,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 									`${val}[${i}]!`,
 									`${off} + (${i} * ${step})`,
 									visited,
+									writeScope,
 								),
 							);
 							return `{ ${writes.join(" ")} }`;
@@ -366,21 +369,30 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 							// Mirror of the read path: carry the element offset in an
 							// accumulator (no multiply per iteration) and inline a
 							// struct element's field writes into the loop body.
+							const itemOffset = writeScope === 0 ? "__o" : `__o${writeScope}`;
+							const itemValue = writeScope === 0 ? "__e" : `__e${writeScope}`;
 							inlineNextRef = true;
-							const inlinedItem = genWrite(f.item, `__e`, `__o`, visited);
+							const inlinedItem = genWrite(
+								f.item,
+								itemValue,
+								itemOffset,
+								visited,
+								writeScope + 1,
+							);
 							inlineNextRef = false;
-							return `{ for (let i = 0, __o = ${off}; i < ${f.exactLength}; i++, __o += ${step}) { const __e = ${val}[i]!; ${inlinedItem} } }`;
+							return `{ for (let i = 0, ${itemOffset} = ${off}; i < ${f.exactLength}; i++, ${itemOffset} += ${step}) { const ${itemValue} = ${val}[i]!; ${inlinedItem} } }`;
 						}
 						const writeItem = genWrite(
 							f.item,
 							`${val}[i]!`,
 							`o + (i * ${step})`,
 							visited,
+							writeScope,
 						);
 						return `{ view.setUint32(${off}, ${val}.length, ${isLE}); let o = ${off} + 4; for(let i=0; i<${val}.length; i++) { ${writeItem} } }`;
 					}
 					case "optional":
-						return `if (${val} !== undefined) { view.setUint8(${off}, 1); ${genWrite(f.inner, val, `${off} + 1`, visited)} } else { view.setUint8(${off}, 0); }`;
+						return `if (${val} !== undefined) { view.setUint8(${off}, 1); ${genWrite(f.inner, val, `${off} + 1`, visited, writeScope)} } else { view.setUint8(${off}, 0); }`;
 					case "inlineStruct":
 						return f.fields
 							.map((sf) =>
@@ -389,6 +401,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 									`${val}.${fieldName(sf.name)}`,
 									`${off} + ${sf.offset}`,
 									visited,
+									writeScope,
 								),
 							)
 							.join(" ");

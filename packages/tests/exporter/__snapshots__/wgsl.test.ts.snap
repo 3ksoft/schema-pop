@@ -60,7 +60,8 @@ fn unpack_words_to_obstacle(raw: array<u32, 6>) -> Obstacle {
 	var out: Obstacle;
 	out.pos = vec2<f32>(bitcast<f32>(raw[0u + 0u]), bitcast<f32>(raw[0u + 1u]));
 	out.rotation = bitcast<f32>(raw[2u]);
-		out.enabled = u32(extractBits(raw[4u], 0u, 8u));
+	out.material = raw[3u];
+	out.enabled = u32(extractBits(raw[4u], 0u, 8u));
 	out.static = u32(extractBits(raw[4u], 8u, 8u));
 	out.round = u32(extractBits(raw[4u], 16u, 8u));
 	return out;
@@ -76,7 +77,8 @@ fn pack_obstacle_to_words(unpacked: Obstacle) -> array<u32, 6> {
 	out[0u + 0u] = bitcast<u32>(unpacked.pos.x);
 		out[0u + 1u] = bitcast<u32>(unpacked.pos.y);
 			out[2u] = bitcast<u32>(unpacked.rotation);
-		out[4u] = insertBits(out[4u], u32(unpacked.enabled), 0u, 8u);
+	out[3u] = unpacked.material;
+	out[4u] = insertBits(out[4u], u32(unpacked.enabled), 0u, 8u);
 	out[4u] = insertBits(out[4u], u32(unpacked.static), 8u, 8u);
 	out[4u] = insertBits(out[4u], u32(unpacked.round), 16u, 8u);
 	return out;

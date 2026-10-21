@@ -264,6 +264,39 @@ export function createRuntimeCodec(
 					}
 				};
 			`;
+        } else if (t.kind === "union") {
+            const align = t.align || 1;
+            const payloadOffset = Math.ceil((t.tagOffset + t.tagSize) / align) * align;
+            const discField = t.discriminant || "kind";
+            const tagPrim = getPrim(t.tagType);
+            const unionBytes = (t as any).paddedSize ?? (t as any).size ?? 0;
+            const reads = t.variants.map((v: any, i: number) => {
+                const tag = v.tag ?? i + 1;
+                const disc = v.discriminantValue ?? v.name;
+                const obj = v.type.kind === "inlineStruct" || v.type.kind === "reference";
+                const payload = genRead(v.type, `offset + ${payloadOffset}`);
+                return `if (tag === ${tag}) { const payload = ${payload}; ${obj ? `payload[${JSON.stringify(discField)}] = ${JSON.stringify(disc)}; return payload;` : `return { ${JSON.stringify(discField)}: ${JSON.stringify(disc)}, value: payload };`} }`;
+            }).join("\n                        ");
+            const writes = t.variants.map((v: any, i: number) => {
+                const tag = v.tag ?? i + 1;
+                const disc = v.discriminantValue ?? v.name;
+                const obj = v.type.kind === "inlineStruct" || v.type.kind === "reference";
+                const write = genWrite(v.type, obj ? "val" : "val.value", `offset + ${payloadOffset}`);
+                return `if (val[${JSON.stringify(discField)}] === ${JSON.stringify(disc)}) { ${tagPrim.b === 1 ? `view.${tagPrim.w}(offset + ${t.tagOffset}, ${tag});` : `view.${tagPrim.w}(offset + ${t.tagOffset}, ${tag}, ${isLE});`} ${write} return; }`;
+            }).join("\n                        ");
+            body = `
+                return {
+                    deserialize: function(view, offset = 0) {
+                        const tag = view.${tagPrim.r}(offset + ${t.tagOffset}${tagPrim.b > 1 ? `, ${isLE}` : ""});
+                        ${reads}
+                        throw new Error("Unknown Union tag for ${t.name}: " + tag);
+                    },
+                    serialize: function(val, view, offset = 0) {
+                        ${unionBytes > 0 ? `new Uint8Array(view.buffer, view.byteOffset + offset, ${unionBytes}).fill(0);` : ""}
+                        ${writes}
+                    }
+                };
+            `;
         }
 
         if (body) {

@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { type } from "arktype";
+import { scope, type } from "arktype";
 import { toArktype, fromModule } from "../../core/src/arktype";
 import { PopType } from "@schema-pop/schema";
 import { $ } from "../vault/analyzer-test.1";
@@ -74,6 +74,17 @@ describe("ArkType Codec: toArktype (Encoder)", () => {
 		expect(t("A") instanceof type.errors).toBe(false);
 		expect(t("D") instanceof type.errors).toBe(true);
 	});
+
+	it("encodes instanceof using a constructor registry", () => {
+		class MyClass {}
+		class OtherClass {}
+		const def = PopType.assert({ type: "instanceof", target: "MyClass" });
+		const t = toArktype(def, { MyClass });
+
+		expect(t(new MyClass()) instanceof type.errors).toBe(false);
+		expect(t(new OtherClass()) instanceof type.errors).toBe(true);
+		expect(() => toArktype(def)).toThrow("MyClass");
+	});
 });
 
 describe("ArkType Codec: fromModule (Module decoder)", () => {
@@ -103,5 +114,32 @@ describe("ArkType Codec: fromModule (Module decoder)", () => {
 		const balanceField = simpleUser.fields["balance"];
 		expect(balanceField.min).toBe(-5000);
 		expect(balanceField.max).toBe(5000);
+	});
+
+	it("decodes instanceof aliases declared in the same scope", () => {
+		class MyClass {}
+		const instances = scope({
+			MyClass: ["instanceof", MyClass],
+			Container: { value: "MyClass" },
+		}).export();
+
+		const { schema, warnings, errors } = fromModule(instances as any);
+
+		expect(errors).toEqual([]);
+		expect(warnings).toEqual([]);
+		expect(schema.types.MyClass).toMatchObject({
+			type: "instanceof",
+			target: "MyClass",
+		});
+		expect((schema.types.Container as any).fields.value).toMatchObject({
+			type: "link",
+			target: "MyClass",
+		});
+
+		const container = toArktype(schema.types.Container!, { MyClass });
+		expect(container({ value: new MyClass() }) instanceof type.errors).toBe(
+			false,
+		);
+		expect(container({ value: {} }) instanceof type.errors).toBe(true);
 	});
 });

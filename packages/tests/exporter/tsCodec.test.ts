@@ -49,3 +49,19 @@ describe("tsCodec — bitfields", () => {
 		expect(out).toMatch(/setUint32/); // id regular write
 	});
 });
+
+describe("tsCodec — nested fixed struct arrays", () => {
+	test("uses fresh loop locals for each nested array level", () => {
+		const out = gen({
+			Inner: { a: "u32" },
+			Mid: { inner: "Inner[] == 2" },
+			Outer: { mids: "Mid[] == 2", x: "u32" },
+		});
+
+		expect(out).toContain("let i = 0, __o = offset");
+		expect(out).toContain("let i = 0, __o1 = __o");
+		expect(out).toContain("const __e1 = __e.inner[i]!");
+		expect(out).not.toContain("let i = 0, __o = __o");
+		expect(out).not.toContain("const __e = __e.inner[i]!");
+	});
+});

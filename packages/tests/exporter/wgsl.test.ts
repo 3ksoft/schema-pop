@@ -160,6 +160,40 @@ describe("wgsl exporter — struct shape", () => {
 		expect(out).toMatchSnapshot();
 	});
 
+	test("a multi-word inline struct keeps the following fields at their plan offsets", () => {
+		const out = genStd430({
+			Config: {
+				nested: { a: "f32", b: "f32", c: "f32", d: "f32" },
+				terrainSize: "f32",
+			},
+		});
+		// Lowered to its own words, not collapsed to a single u32 — collapsing
+		// silently shifted `terrainSize` 12 bytes down, so every consumer read a
+		// neighbouring field instead of the one it asked for.
+		expect(out).toContain("nested: array<u32, 4>");
+		expect(out).toMatch(/out\.terrainSize = bitcast<f32>\(raw\[4u\]\)/);
+		expect(out).toMatch(/out\[4u\] = bitcast<u32>\(unpacked\.terrainSize\)/);
+	});
+
+	test("a struct with atomics keeps references to primitive aliases typed", () => {
+		const sc = scope({
+			...wgslSchema.import(),
+			Stats: { count: "au32 = 0", area: "f32 = 0" },
+		});
+		// Module shaped like Sandblaster's per-program roots: an anonymous root
+		// for a bare `f32` buffer turns `area` into a reference to that alias.
+		const { plan } = new SchemaAnalyzer().analyze(
+			{ _b: sc.type("f32"), Stats: sc.resolve("Stats") } as any,
+			{ schemaName: "S", layout: "std430", mode: "binary", autoPack: false },
+		);
+		const out = wgsl({ outputStyle: "types" }).generate(plan);
+		// The alias is host-shareable as is; lowering it to raw words emitted
+		// `area: u32` and every `stats.area = <f32>` failed to compile.
+		expect(out).toContain("alias _b = f32;");
+		expect(out).toContain("count: atomic<u32>");
+		expect(out).toContain("area: _b");
+	});
+
 });
 
 describe("wgsl exporter — global literal symbols", () => {

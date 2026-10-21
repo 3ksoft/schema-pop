@@ -2,6 +2,7 @@ import type {
 	BaseRoot,
 	DomainNode,
 	IntersectionNode,
+	ProtoNode,
 	StructureNode,
 	UnionNode,
 	UnitNode,
@@ -135,6 +136,7 @@ function extractBaseRoot(
 		}
 	}
 	else if (root.hasKind("domain")) popType = extractDomain(root, ctx);
+	else if (root.hasKind("proto")) popType = extractProto(root, ctx);
 	else if (root.hasKind("union"))
 		popType = extractUnion(label, root, ctx, rawDef);
 	else if (root.hasKind("unit")) popType = extractUnit(root, ctx);
@@ -159,6 +161,17 @@ function extractBaseRoot(
 
 function extractDomain(node: DomainNode, ctx: ExtractionContext): PopType {
 	return assertPopType({ type: node.domain }, ctx);
+}
+
+function extractProto(node: ProtoNode, ctx: ExtractionContext): PopType {
+	const target = ctx.map.get(node);
+	if (!target) {
+		ctx.warnings.push(
+			`Could not resolve instanceof target ${node.proto.name || "<anonymous>"}: the constructor must be exported from the same ArkType scope.`,
+		);
+		return ANY;
+	}
+	return assertPopType({ type: "instanceof", target }, ctx);
 }
 
 function extractSequence(

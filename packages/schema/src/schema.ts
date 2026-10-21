@@ -105,6 +105,13 @@ export const fieldVariantDefs = {
 		"default?": "unknown.any",
 	},
 
+	InstanceOf: {
+		"...": "Base",
+		type: "'instanceof'",
+		// Name of an ArkType proto alias declared in the same scope.
+		target: "string",
+	},
+
 	Link: {
 		"...": "Base",
 		type: "'link'",
@@ -149,7 +156,7 @@ export const $ = scope({
 	// Private (#) so `schema.import()` consumers (layout.ts) can keep their own
 	// public Field alias; the defs above resolve "Field" to this union here.
 	"#Field":
-		"String | Symbol | Number | Boolean | Enum | PopArray | Object | Any | Link | Union | Unit",
+		"String | Symbol | Number | Boolean | Enum | PopArray | Object | Any | InstanceOf | Link | Union | Unit",
 
 	PopFunction: {
 		type: "'function'",
@@ -212,6 +219,7 @@ export const {
 	Array,
 	Object,
 	Any,
+	InstanceOf,
 	Link,
 	Union,
 	PopFunction,
@@ -231,6 +239,7 @@ export type EnumOption = typeof EnumOption.infer;
 export type Array = typeof Array.infer;
 export type Object = typeof Object.infer;
 export type Any = typeof Any.infer;
+export type InstanceOf = typeof InstanceOf.infer;
 export type Link = typeof Link.infer;
 export type Union = typeof Union.infer;
 export type PopFunction = typeof PopFunction.infer;

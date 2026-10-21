@@ -172,6 +172,7 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig, string> {
 			const getFieldSizeInWords = (f: Field): number => {
 				if (f.kind === "primitive") return 1;
 				if (f.kind === "reference") return getTypeSizeInWords(f.name);
+				if (f.kind === "inlineStruct") return getSizeInWords(f.paddedSize ?? f.size ?? 4);
 				if (f.kind === "array") {
 					const len = f.exactLength || f.maxLength || 0;
 					// U8 vector packing do 1 słowa
@@ -205,6 +206,17 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig, string> {
 					return "u32";
 				}
 				if (f.kind === "reference") return typeName(f.name);
+				// Struct anonimowy nie ma nazwy, którą dałoby się bezpiecznie wynieść do
+				// deklaracji WGSL — analyzer nadaje zagnieżdżonym polom nazwy lokalne
+				// (dwa różne `disperse` w jednym planie), więc hoisting kolidowałby.
+				// Lowerujemy go więc do surowych słów, dokładnie jak referencje w
+				// getStorageWgslType. Kluczowe jest, że zajmuje SWOJĄ liczbę słów:
+				// wcześniejsze `u32` przesuwało wszystkie kolejne pola structa i po
+				// cichu rozjeżdżało bufor z layoutem codeca.
+				if (f.kind === "inlineStruct") {
+					const words = getFieldSizeInWords(f);
+					return words === 1 ? "u32" : `array<u32, ${words}>`;
+				}
 				if (f.kind === "array") {
 					const itemType = getCleanWgslType(f.item);
 					const len = f.exactLength || f.maxLength || 0;
@@ -224,9 +236,17 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig, string> {
 			const getStorageWgslType = (f: Field): string => {
 				if (f.kind === "reference") {
 					const ref = typesMap.get(f.name);
+					// Alias pełnosłowowego prymitywu (np. `_buffer_N = f32`) jest
+					// host-shareable 1:1 — lowerowanie go do słów robiło z f32 pole u32.
+					const isWordPrimitiveAlias = ref?.kind === "alias"
+						&& ref.type.kind === "primitive"
+						&& ref.type.size === 4
+						&& ref.type.name !== "bool"
+						&& ref.type.name !== "boolean";
 					if (
 						ref
 						&& (ref.kind === "struct" || ref.kind === "alias")
+						&& !isWordPrimitiveAlias
 						&& !hasAtomics(ref, typesMap)
 					) {
 						const w = getTypeSizeInWords(f.name);
@@ -375,6 +395,12 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig, string> {
 						return out;
 					}
 				}
+				// Struct anonimowy jest w cleanType surowymi słowami (patrz
+				// getCleanWgslType) — kopiujemy je 1:1, bez rozbierania na pola.
+				if (f.kind === "inlineStruct") {
+					if (w === 1) return `${target} = ${rawAt(baseWord)};\n`;
+					return `for (var j_${depth} = 0u; j_${depth} < ${w}u; j_${depth}++) { ${target}[j_${depth}] = ${rawAt(`${baseWord} + j_${depth}`)}; }\n`;
+				}
 				return "";
 			};
 
@@ -425,6 +451,10 @@ export function wgsl(config: WgslConfig): ExporterPlugin<WgslConfig, string> {
 						p += `\t\t}\n`;
 						return p;
 					}
+				}
+				if (f.kind === "inlineStruct") {
+					if (w === 1) return `${outAt(baseWord)} = ${source};\n`;
+					return `for (var j_${depth} = 0u; j_${depth} < ${w}u; j_${depth}++) { ${outAt(`${baseWord} + j_${depth}`)} = ${source}[j_${depth}]; }\n`;
 				}
 				return "";
 			};

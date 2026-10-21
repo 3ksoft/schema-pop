@@ -29,7 +29,11 @@ export const ArkMeta = type({
 	"symbol?": "string",
 
 	"wgslType?": "string",
-	"wgslBuiltin?": "string"
+	"wgslBuiltin?": "string",
+
+	// Editor-only metadata. It is intentionally excluded from GPU layout
+	// generation, but schema consumers may preserve it for tuning panels.
+	"ui?": "unknown"
 });
 
 export type ArkMeta = typeof ArkMeta.infer;

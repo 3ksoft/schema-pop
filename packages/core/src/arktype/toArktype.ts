@@ -1,11 +1,19 @@
 import { type, type Type as ArkType } from "arktype";
 import type { PopType } from "@schema-pop/schema";
 
+export type InstanceOfConstructor = Function & { prototype: object };
+export type InstanceOfRegistry = Readonly<
+	Record<string, InstanceOfConstructor>
+>;
+
 /**
  * Encode a `PopType` descriptor as an ArkType schema.
  * Uses string expressions where possible for better performance and TS compatibility.
  */
-export function toArktype(def: PopType): ArkType {
+export function toArktype(
+	def: PopType,
+	instanceOf: InstanceOfRegistry = {},
+): ArkType {
 	if (!def) return type("unknown");
 
 	let resType: ArkType;
@@ -50,7 +58,9 @@ export function toArktype(def: PopType): ArkType {
 			break;
 		}
 		case "array": {
-			let t = def.item ? toArktype(def.item).array() : type("unknown[]");
+			let t = def.item
+				? toArktype(def.item, instanceOf).array()
+				: type("unknown[]");
 			if (typeof def.minLength === "number")
 				t = (t as any).atLeastLength(def.minLength);
 			if (typeof def.maxLength === "number")
@@ -64,7 +74,7 @@ export function toArktype(def: PopType): ArkType {
 				for (const [key, field] of Object.entries(def.fields)) {
 					const f = field as any;
 					const k = f.required === false ? `${key}?` : key;
-					result[k] = toArktype(field as PopType);
+					result[k] = toArktype(field as PopType, instanceOf);
 				}
 			}
 			resType = type(result);
@@ -95,13 +105,30 @@ export function toArktype(def: PopType): ArkType {
 		}
 		case "union": {
 			const variants = ((def as any).variants ?? []).map((v: any) =>
-				toArktype(v as PopType),
+				toArktype(v as PopType, instanceOf),
 			);
 			if (variants.length === 0) {
 				resType = type("never");
 				break;
 			}
 			resType = (variants as ArkType[]).reduce((acc, curr) => acc.or(curr));
+			break;
+		}
+		case "instanceof": {
+			const constructor = instanceOf[def.target];
+			if (!constructor) {
+				throw new Error(
+					`Could not resolve instanceof target ${JSON.stringify(def.target)}. Pass it in the constructor registry provided to toArktype().`,
+				);
+			}
+			resType = type.instanceOf(constructor as any);
+			break;
+		}
+		case "link": {
+			const constructor = instanceOf[def.target];
+			resType = constructor
+				? type.instanceOf(constructor as any)
+				: type("unknown");
 			break;
 		}
 		case "any":
