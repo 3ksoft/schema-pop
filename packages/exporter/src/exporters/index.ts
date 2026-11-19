@@ -1,5 +1,6 @@
 export * from "../exporterTools";
 export * from "./c";
+export * from "./jsonSchema";
 export * from "./cpp";
 export * from "./rust";
 export * from "./rustSerde";

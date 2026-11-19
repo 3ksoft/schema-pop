@@ -10,6 +10,7 @@ export const EXPORTER_REGISTRY = {
 	"ts:codec": "core",
 	"ts:exports": "core",
 	zig: "core",
+	"json-schema": "core",
 	wgsl: "core",
 	"cpp:harness": "extra",
 	"rust:harness": "extra",

@@ -19,6 +19,7 @@ import { tsCodec, type TsCodecConfig } from "./exporters/tsCodec";
 import { tsExports, type TsExportsConfig } from "./exporters/tsExports";
 import { zig, type ZigConfig } from "./exporters/zig";
 import { wgsl, type WgslConfig } from "./exporters/wgsl";
+import { jsonSchema, type JsonSchemaConfig } from "./exporters/jsonSchema";
 import { cppHarness } from "./exporters/cppHarness";
 import { rustHarness } from "./exporters/rustHarness";
 import { zigHarness } from "./exporters/zigHarness";
@@ -33,6 +34,7 @@ export { tsCodec, type TsCodecConfig };
 export { tsExports, type TsExportsConfig };
 export { zig, type ZigConfig };
 export { wgsl, type WgslConfig };
+export { jsonSchema, type JsonSchemaConfig };
 
 // ── Harness wrappers ──────────────────────────────────────────────────────────
 
@@ -75,6 +77,7 @@ export type ExporterConfigMap = {
 	"ts:exports": TsExportsConfig;
 	zig: ZigConfig;
 	wgsl: WgslConfig;
+	"json-schema": JsonSchemaConfig;
 	"cpp:harness": HarnessConfig;
 	"rust:harness": HarnessConfig;
 	"zig:harness": HarnessConfig;
@@ -99,6 +102,7 @@ const FACTORIES: {
 	"ts:exports": tsExports,
 	zig,
 	wgsl,
+	"json-schema": jsonSchema,
 	"cpp:harness": cppHarnessExporter,
 	"rust:harness": rustHarnessExporter,
 	"zig:harness": zigHarnessExporter,

@@ -76,6 +76,9 @@ export const $layout = scope({
 		kind: "'string'",
 		"maxLength?": "number",
 		"exactLength?": "number",
+		// Regex the value must match. No effect on layout; carried for
+		// schema-level exporters (JSON Schema) and validators.
+		"pattern?": "string",
 	},
 
 	OptionalField: {
@@ -103,6 +106,8 @@ export const $layout = scope({
 		// an ArkType default. Consumed by the diff classifier (diffPlans).
 		"renamedFrom?": "string",
 		"defaultValue?": "unknown.any",
+		// Field doc from the source schema (arktype meta, importer docs).
+		"description?": "string",
 	},
 
 	InlineStructField: {

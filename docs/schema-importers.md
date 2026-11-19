@@ -62,3 +62,28 @@ Use Clang when:
 Package: `@schema-pop/gimli-importer` _(TBD)_
 
 …
+
+---
+
+## Drupal configuration
+
+Package: `@schema-pop/importer/drupal`
+
+Reads a Drupal configuration export (`drush cex` → `config/sync`) and emits one
+`object` type per bundle (`node.type.page.yml` → `Page`) from
+`field.storage.*` (type, cardinality) and `field.field.*` (label, description,
+required). Label and description become the field doc, so a JSON Schema built
+from it tells a reader — or a language model — what each field means.
+
+```ts
+import { importDrupalConfig } from "@schema-pop/importer/drupal";
+const r = await importDrupalConfig("drupal/config/sync", { bundles: ["page"] });
+```
+
+It is a *content* view: an entity reference becomes the referenced item's title
+(`string`, target kept in `originalType`), text fields are plain strings (the
+text format is site configuration), `list_*` become enums with Drupal's machine
+keys as `symbol` and its labels as names, cardinality `-1` becomes an array.
+Field types whose structure is defined in module PHP (custom field types,
+`image`, `file`, `metatag`) are listed in `skipped` rather than guessed.
+

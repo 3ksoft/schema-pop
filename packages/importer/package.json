@@ -20,6 +20,10 @@
 		"./kaitai": {
 			"types": "./src/kaitai.ts",
 			"default": "./src/kaitai.ts"
+		},
+		"./drupal": {
+			"types": "./src/drupal.ts",
+			"default": "./src/drupal.ts"
 		}
 	},
 	"scripts": {

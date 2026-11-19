@@ -18,6 +18,14 @@ import {
 import { type } from "arktype";
 import type { AnalyzableSchema } from "./helper";
 import { fromModule } from "../arktype";
+/**
+ * Field docs only. Binary primitives and the `any` fallback carry a description
+ * of the *type* in their meta ("unsigned 32-bit integer", "Could not resolve
+ * type") — repeating it on every field would be noise, not documentation.
+ */
+const TYPE_DOC = /^((un)?signed \d+-bit integer|\d+-bit float|Could not resolve type)$/;
+const fieldDoc = (d: string | undefined) => (d && !TYPE_DOC.test(d) ? d : undefined);
+
 interface TagContext {
 	name: string;
 	enumName: string;
@@ -766,6 +774,7 @@ export class SchemaAnalyzer {
 				defaultValue: hasDefault ? fieldType.default : undefined,
 				hasDefault,
 				renamedFrom: (fieldType as ArkMeta).renamedFrom,
+				description: fieldDoc((fieldType as ArkMeta).description),
 				fieldType,
 			};
 		});
@@ -837,6 +846,7 @@ export class SchemaAnalyzer {
 					paddingAfter: 0,
 					...(meta.renamedFrom ? { renamedFrom: meta.renamedFrom } : {}),
 					...(meta.hasDefault ? { defaultValue: meta.defaultValue } : {}),
+					...(meta.description ? { description: meta.description } : {}),
 				});
 				currentBitOffset += bitSize;
 			} else {
@@ -858,6 +868,7 @@ export class SchemaAnalyzer {
 					paddingAfter: 0,
 					...(meta.renamedFrom ? { renamedFrom: meta.renamedFrom } : {}),
 					...(meta.hasDefault ? { defaultValue: meta.defaultValue } : {}),
+					...(meta.description ? { description: meta.description } : {}),
 				});
 				currentOffset += meta.size;
 			}
@@ -1092,6 +1103,7 @@ export class SchemaAnalyzer {
 			};
 			if (type.exactLength) nField.exactLength = type.exactLength;
 			if (type.maxLength) nField.maxLength = type.maxLength;
+			if (type.pattern) nField.pattern = type.pattern;
 			return this.assertField(nField);
 		}
 
