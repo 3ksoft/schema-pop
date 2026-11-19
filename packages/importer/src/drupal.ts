@@ -170,7 +170,8 @@ export class DrupalConfigImporter extends BaseImporter {
 			case "telephone":
 				return str();
 			case "email":
-				return str({ pattern: "^[^@\\s]+@[^@\\s]+$" });
+				// Bez `\s` w klasie znaków — gramatyki dekodowania (llama.cpp) tego nie przyjmują.
+				return str({ pattern: "^[^@ ]+@[^@ ]+$" });
 			case "uri":
 				return str();
 			case "integer":
