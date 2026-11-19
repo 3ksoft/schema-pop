@@ -1103,6 +1103,7 @@ export class SchemaAnalyzer {
 			};
 			if (type.exactLength) nField.exactLength = type.exactLength;
 			if (type.maxLength) nField.maxLength = type.maxLength;
+			if (type.minLength) nField.minLength = type.minLength;
 			if (type.pattern) nField.pattern = type.pattern;
 			return this.assertField(nField);
 		}
@@ -1125,6 +1126,11 @@ export class SchemaAnalyzer {
 
 			if (type.maxLength) {
 				nField.maxLength = type.maxLength;
+			}
+
+			// Lower bound only (`T[] > 0`): no effect on layout, kept for schema-level exporters.
+			if (type.minLength && nField.minLength === undefined) {
+				nField.minLength = type.minLength;
 			}
 
 			if (type.size !== undefined) {

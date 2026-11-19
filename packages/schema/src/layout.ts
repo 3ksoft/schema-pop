@@ -70,6 +70,8 @@ export const $layout = scope({
 		item: "Field",
 		"maxLength?": "number",
 		"exactLength?": "number",
+		// Lower bound on the item count; no effect on layout (schema-level exporters).
+		"minLength?": "number",
 	},
 
 	StringField: {
@@ -79,6 +81,8 @@ export const $layout = scope({
 		// Regex the value must match. No effect on layout; carried for
 		// schema-level exporters (JSON Schema) and validators.
 		"pattern?": "string",
+		// Lower bound on length (`string > 0`); no effect on layout.
+		"minLength?": "number",
 	},
 
 	OptionalField: {

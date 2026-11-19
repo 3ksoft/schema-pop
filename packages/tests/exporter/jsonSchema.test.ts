@@ -23,7 +23,10 @@ const SCHEMA = {
 				},
 				since: { type: "string", pattern: "^\\d{4}-\\d{2}-\\d{2}$", required: false },
 				phones: { type: "array", item: { type: "string", maxLength: 16 }, required: false },
-				floors: { type: "number", step: 1, required: false },
+				floors: { type: "number", step: 1, min: 0, required: false },
+				lat: { type: "number", min: -90, max: 90, required: false },
+				name: { type: "string", minLength: 1, required: false },
+				tags: { type: "array", item: { type: "string" }, minLength: 1, required: false },
 			},
 		},
 	},
@@ -62,10 +65,18 @@ describe("json-schema exporter", () => {
 
 	test("nullable: every key required, optional ones accept null", () => {
 		const u = JSON.parse(jsonSchema({ optional: "nullable" }).generate(plan)).$defs.Unit;
-		expect(u.required.sort()).toEqual(["floors", "kind", "phones", "since", "title"]);
+		expect(u.required.sort()).toEqual(["floors", "kind", "lat", "name", "phones", "since", "tags", "title"]);
 		expect(u.properties.title.type).toBe("string");
 		expect(u.properties.since.type).toEqual(["string", "null"]);
 		expect(u.properties.kind.anyOf[1]).toEqual({ type: "null" });
+	});
+
+	test("bounds: integer, minimum/maximum, minLength, minItems", () => {
+		const u = JSON.parse(jsonSchema({}).generate(plan)).$defs.Unit.properties;
+		expect(u.floors).toEqual({ type: "integer", minimum: 0 });
+		expect(u.lat).toEqual({ type: "number", minimum: -90, maximum: 90 });
+		expect(u.name).toEqual({ type: "string", minLength: 1 });
+		expect(u.tags).toEqual({ type: "array", items: { type: "string" }, minItems: 1 });
 	});
 
 	test("unknown root → error", () => {

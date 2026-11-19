@@ -50,11 +50,15 @@ export function jsonSchema(config: JsonSchemaConfig = {}): ExporterPlugin<JsonSc
 	const { typeName, fieldName } = ExporterTools(cfg);
 	const ref = (name: string): Schema => ({ $ref: `#/$defs/${typeName(name)}` });
 
-	function primitive(name: string): Schema {
+	function primitive(name: string, meta: { min?: number; max?: number; step?: number } = {}): Schema {
 		if (name === "boolean") return { type: "boolean" };
 		if (name === "string") return { type: "string" };
-		if (name === "bigint" || INTEGER.test(name)) return { type: "integer" };
-		return { type: "number" };
+		// A float with `step: 1` is an integer in value terms (arktype `number.integer`, Drupal integer).
+		const s: Schema = { type: name === "bigint" || INTEGER.test(name) || meta.step === 1 ? "integer" : "number" };
+		if (typeof meta.min === "number") s.minimum = meta.min;
+		if (typeof meta.max === "number") s.maximum = meta.max;
+		if (typeof meta.step === "number" && meta.step !== 1) s.multipleOf = meta.step;
+		return s;
 	}
 
 	function nullable(s: Schema): Schema {
@@ -66,13 +70,16 @@ export function jsonSchema(config: JsonSchemaConfig = {}): ExporterPlugin<JsonSc
 	function field(f: Field, plan: LayoutPlan): Schema {
 		switch (f.kind) {
 			case "primitive":
-				return primitive(f.name);
+				return primitive(f.name, f as { min?: number; max?: number; step?: number });
 			case "string": {
 				const s: Schema = { type: "string" };
 				if (f.exactLength !== undefined) {
 					s.minLength = f.exactLength;
 					s.maxLength = f.exactLength;
-				} else if (f.maxLength !== undefined) s.maxLength = f.maxLength;
+				} else {
+					if (f.minLength !== undefined) s.minLength = f.minLength;
+					if (f.maxLength !== undefined) s.maxLength = f.maxLength;
+				}
 				if (f.pattern) s.pattern = f.pattern;
 				return s;
 			}
@@ -81,7 +88,10 @@ export function jsonSchema(config: JsonSchemaConfig = {}): ExporterPlugin<JsonSc
 				if (f.exactLength !== undefined) {
 					s.minItems = f.exactLength;
 					s.maxItems = f.exactLength;
-				} else if (f.maxLength !== undefined) s.maxItems = f.maxLength;
+				} else {
+					if (f.minLength !== undefined) s.minItems = f.minLength;
+					if (f.maxLength !== undefined) s.maxItems = f.maxLength;
+				}
 				return s;
 			}
 			case "optional":
