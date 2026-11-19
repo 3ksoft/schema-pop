@@ -290,6 +290,20 @@ function extractObject(
 	return ANY;
 }
 
+/**
+ * arktype keeps `pattern` as a list of regex nodes (`string.date.iso`, `/^[a-z]+$/`, or several
+ * intersected). PopType wants one source string: a single rule as is, several as lookaheads
+ * from the start of the string so all must match. Assigning the node list directly failed validation and collapsed the type to `any`.
+ */
+function patternOf(nodes: unknown): string | undefined {
+	const rules = (Array.isArray(nodes) ? nodes : [nodes])
+		.map((n: any) => (typeof n === "string" ? n : n?.rule))
+		.filter((r): r is string => typeof r === "string");
+	if (rules.length <= 1) return rules[0];
+	// Each rule searched from the start (`[\\s\\S]*?` before it), so unanchored rules work too.
+	return `^${rules.map((r) => `(?=[\\s\\S]*?(?:${r}))`).join("")}`;
+}
+
 function extractConstrained(
 	node: IntersectionNode,
 	ctx: ExtractionContext,
@@ -301,7 +315,7 @@ function extractConstrained(
 		if (i.max) result.max = i.max.rule;
 		if (i.minLength) result.minLength = i.minLength.rule;
 		if (i.maxLength) result.maxLength = i.maxLength.rule;
-		if (i.pattern) result.pattern = i.pattern;
+		if (i.pattern) result.pattern = patternOf(i.pattern);
 		if (i.divisor) result.step = i.divisor.rule;
 		return assertPopType(result, ctx);
 	}
@@ -352,7 +366,7 @@ export function extractIntersection(
 		if (i.max) result.max = i.max.rule;
 		if (i.minLength) result.minLength = i.minLength.rule;
 		if (i.maxLength) result.maxLength = i.maxLength.rule;
-		if (i.pattern) result.pattern = i.pattern;
+		if (i.pattern) result.pattern = patternOf(i.pattern);
 		if (i.divisor) result.step = i.divisor.rule;
 		return assertPopType(result, ctx);
 	}
