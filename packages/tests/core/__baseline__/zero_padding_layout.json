@@ -4,17 +4,16 @@
   "wordSize": "64",
   "autoSort": false,
   "autoPack": false,
-  "layout": "aligned",
+  "layout": "zero-padding",
   "mode": "binary",
   "version": "1.0.0",
-  "layoutType": "zero-padding",
   "types": [
     {
       "kind": "struct",
       "name": "Wire",
-      "size": 12,
-      "align": 4,
-      "paddedSize": 12,
+      "size": 7,
+      "align": 1,
+      "paddedSize": 7,
       "fields": [
         {
           "name": "a",
@@ -38,7 +37,7 @@
           "bitOffset": 0,
           "bitSize": 8,
           "size": 1,
-          "paddingAfter": 3
+          "paddingAfter": 0
         },
         {
           "name": "b",
@@ -58,7 +57,7 @@
             "name": "u32",
             "paddedSize": 4
           },
-          "offset": 4,
+          "offset": 1,
           "bitOffset": 0,
           "bitSize": 32,
           "size": 4,
@@ -82,11 +81,11 @@
             "name": "u16",
             "paddedSize": 2
           },
-          "offset": 8,
+          "offset": 5,
           "bitOffset": 0,
           "bitSize": 16,
           "size": 2,
-          "paddingAfter": 2
+          "paddingAfter": 0
         }
       ],
       "description": ""

@@ -4,17 +4,16 @@
   "wordSize": "64",
   "autoSort": false,
   "autoPack": false,
-  "layout": "aligned",
+  "layout": "std140",
   "mode": "binary",
   "version": "1.0.0",
-  "layoutType": "std140",
   "types": [
     {
       "kind": "struct",
       "name": "Trap",
-      "size": 16,
-      "align": 4,
-      "paddedSize": 16,
+      "size": 64,
+      "align": 16,
+      "paddedSize": 64,
       "fields": [
         {
           "name": "a",
@@ -36,7 +35,7 @@
           "bitOffset": 0,
           "bitSize": 32,
           "size": 4,
-          "paddingAfter": 0
+          "paddingAfter": 12
         },
         {
           "name": "b",
@@ -60,10 +59,10 @@
             "exactLength": 3,
             "bitSize": 96
           },
-          "offset": 4,
+          "offset": 16,
           "bitOffset": 0,
-          "bitSize": 96,
-          "size": 12,
+          "bitSize": 384,
+          "size": 48,
           "paddingAfter": 0
         }
       ],

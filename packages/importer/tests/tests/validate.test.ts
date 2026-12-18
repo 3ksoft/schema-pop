@@ -43,7 +43,8 @@ describe("Validation of importer output against ArkType schema", () => {
 			expect(validation instanceof type.errors).toBe(false);
 
 			// Tworzymy snapshot, żeby łatwo śledzić co dokładnie generator wypluwa
-			expect(r).toMatchSnapshot();
+			expect(path.resolve(r.source)).toBe(path.join(fixturesDir, file));
+			expect({ ...r, source: file }).toMatchSnapshot();
 		});
 	}
 });

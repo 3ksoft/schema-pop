@@ -1,8 +1,8 @@
-import { $bridge } from "./vault/bridge.1";
+import { $ as $bridge } from "./vault/bridge.1";
 import { fromModule, SchemaAnalyzer } from "@schema-pop/core";
 import { exportPlan } from "@schema-pop/exporter";
 
-const ctx = fromModule($bridge.export());
+const ctx = fromModule($bridge);
 console.log("=== SCHEMA TYPES ===");
 for (const [k, v] of Object.entries(ctx.schema.types)) {
 	console.log(k, JSON.stringify(v));

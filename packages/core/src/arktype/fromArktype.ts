@@ -1,12 +1,12 @@
+import { BaseRoot } from "arktype/schema";
 import type {
-	BaseRoot,
 	DomainNode,
 	IntersectionNode,
 	ProtoNode,
 	StructureNode,
 	UnionNode,
 	UnitNode,
-} from "@ark/schema";
+} from "arktype/schema";
 import type { ExtractionContext, PopModule } from "@schema-pop/schema";
 import {
 	ArkMeta,
@@ -28,9 +28,7 @@ const ANY = PopType.assert({
 function assertPopType(field: unknown, ctx: ExtractionContext): PopType {
 	const valid = PopType(field);
 	if (valid instanceof type.errors) {
-		for (const error of valid) {
-			ctx.errors.push(error.toString());
-		}
+		ctx.errors.push(...valid.summary.split("\n"));
 		return { type: "any" };
 	}
 	return valid;
@@ -63,12 +61,19 @@ export function fromModule(
 
 	for (const [name, exType] of Object.entries(module)) {
 		if (!isDataType(exType)) continue;
+		// ArkType #1827: mixing installations silently turns imported binary
+		// types into unknown-input morphs before we can read their metadata.
+		if (!(exType.internal instanceof BaseRoot)) {
+			throw new Error(
+				`Cannot extract "${name}" from another copy of ArkType. Import scope, type and binary from @schema-pop/schema and resolve arktype to one installation.`,
+			);
+		}
 		ctx.map.set(exType.internal, name);
 	}
 
 	for (const [name, exType] of Object.entries(module)) {
 		if (!isDataType(exType)) continue;
-		// arktype canonicalizes object propsByKey and union branches into
+		// ArkType canonicalizes object properties and union branches into
 		// alphabetical order, which destroys the field-declaration order
 		// the user wrote in `scope({...})`. The raw definition is preserved
 		// on the scope as `scope.aliases[name]` and is reachable from any
@@ -129,18 +134,18 @@ function extractBaseRoot(
 
 	let popType: PopType | null = null;
 
-	if (root.hasKind("morph")) {
-		const inputNode = (root as any).in ?? (root.inner as any)?.in;
+	if (root.is("morph")) {
+		const inputNode = root.head;
 		if (inputNode) {
 			popType = extractBaseRoot(label, inputNode as BaseRoot, ctx, rawDef);
 		}
 	}
-	else if (root.hasKind("domain")) popType = extractDomain(root, ctx);
-	else if (root.hasKind("proto")) popType = extractProto(root, ctx);
-	else if (root.hasKind("union"))
+	else if (root.is("domain")) popType = extractDomain(root, ctx);
+	else if (root.is("proto")) popType = extractProto(root, ctx);
+	else if (root.is("union"))
 		popType = extractUnion(label, root, ctx, rawDef);
-	else if (root.hasKind("unit")) popType = extractUnit(root, ctx);
-	else if (root.hasKind("intersection")) {
+	else if (root.is("unit")) popType = extractUnit(root, ctx);
+	else if (root.is("intersection")) {
 		// popType = extractIntersection(label, root, ctx);
 		if (root.structure?.sequence) {
 			popType = extractSequence(root, root.structure, ctx);
@@ -201,11 +206,11 @@ function extractObject(
 	ctx: ExtractionContext,
 	rawDef?: unknown,
 ): PopType & ArkMeta {
-	const props = structure?.propsByKey;
+	const props = structure?.byKey;
 	if (props) {
 		const fields: Record<string, PopType> = {};
 
-		// arktype's `propsByKey` is alphabetized. The raw user definition
+		// ArkType's `byKey` is alphabetized. The raw user definition
 		// (when it's a plain object literal) preserves declaration order in
 		// its own `Object.keys`. Use those keys as the iteration order so the
 		// resulting `fields` dict — and thus every downstream layout/exporter —
@@ -230,7 +235,7 @@ function extractObject(
 					seen.add(trimmed);
 				}
 			}
-			// Spread-inlined props live in `propsByKey` but not in the raw
+			// Spread-inlined props live in `byKey` but not in the raw
 			// object's own keys — append them in arktype's canonical order
 			// after the explicitly declared ones.
 			for (const k of Object.keys(props)) {
@@ -343,7 +348,7 @@ export function extractIntersection(
 			}
 		}
 
-		const props = structure?.propsByKey;
+		const props = structure?.byKey;
 		if (props) {
 			const fields: Record<string, PopType> = {};
 			for (const [key, exType] of Object.entries(props)) {
@@ -385,12 +390,12 @@ function extractUnion(
 	const branches = node.branches;
 	const isBool =
 		branches.length === 2 &&
-		branches.every((b) => b.hasKind("unit") && typeof b.unit === "boolean");
+		branches.every((b) => b.is("unit") && typeof b.unit === "boolean");
 
 	if (isBool) return assertPopType({ type: "boolean" }, ctx);
 
 	const isEnum =
-		branches.length > 0 && branches.every((b) => b.hasKind("unit"));
+		branches.length > 0 && branches.every((b) => b.is("unit"));
 	if (isEnum) {
 		// Arktype sorts union branches alphabetically by canonicalization,
 		// which silently renumbers enum variants away from the order the
@@ -404,7 +409,7 @@ function extractUnion(
 			if (orderedNames) {
 				const byKey = new Map<string, BranchT>();
 				for (const b of branches) {
-					const val = (b as UnitNode).unit ?? (b as UnitNode).compiledValue;
+					const val = (b as UnitNode).unit ?? (b as UnitNode).jsUnit;
 					byKey.set(String(val), b);
 				}
 				const reordered: BranchT[] = [];
@@ -421,7 +426,7 @@ function extractUnion(
 				// canonical order.
 				for (const b of branches) {
 					const val = String(
-						(b as UnitNode).unit ?? (b as UnitNode).compiledValue,
+						(b as UnitNode).unit ?? (b as UnitNode).jsUnit,
 					);
 					if (!consumed.has(val)) reordered.push(b);
 				}
@@ -432,7 +437,7 @@ function extractUnion(
 			{
 				type: "enum",
 				options: orderedBranches.map((b) => {
-					const raw = (b as UnitNode).unit ?? (b as UnitNode).compiledValue;
+					const raw = (b as UnitNode).unit ?? (b as UnitNode).jsUnit;
 					const value =
 						typeof raw === "string" || typeof raw === "number"
 							? raw

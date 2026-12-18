@@ -1,4 +1,4 @@
-import type { BaseNode } from "@ark/schema";
+import type { BaseNode } from "arktype/schema";
 
 export type PropNode = BaseNode & { key: string; value: BaseNode };
 

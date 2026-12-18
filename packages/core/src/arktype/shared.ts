@@ -1,6 +1,6 @@
 import type {
 	IntersectionNode
-} from "@ark/schema";
+} from "arktype/schema";
 
 export const Constraints = ["minLength", "maxLength", "exactLength", "min", "max"] as const
 export const isConstraint = (key:string) => (Constraints as readonly string[]).includes(key) 

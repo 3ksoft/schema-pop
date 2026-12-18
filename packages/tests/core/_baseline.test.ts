@@ -20,17 +20,16 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import { scope } from "arktype";
 import {
-	type AnalyzerConfig,
 	SchemaAnalyzer,
 	fromModule,
 } from "@schema-pop/core";
-import { binary } from "@schema-pop/schema";
+import { binary, type PopSchemaSettingsPartial } from "@schema-pop/schema";
 
 type FixtureFn = () => any;
 
 interface Fixture {
 	scope: FixtureFn;
-	cfg?: AnalyzerConfig;
+	cfg?: PopSchemaSettingsPartial;
 }
 
 const FIXTURES: Record<string, Fixture> = {
@@ -130,7 +129,7 @@ const FIXTURES: Record<string, Fixture> = {
 				...binary.import(),
 				Wire: { a: "u8", b: "u32", c: "u16" },
 			}),
-		cfg: { layoutType: "zero-padding" },
+		cfg: { layout: "zero-padding" },
 	},
 	std140_vec3: {
 		scope: () =>
@@ -138,7 +137,7 @@ const FIXTURES: Record<string, Fixture> = {
 				...binary.import(),
 				Trap: { a: "f32", b: "f32[] == 3" },
 			}),
-		cfg: { layoutType: "std140" },
+		cfg: { layout: "std140" },
 	},
 	std430_array: {
 		scope: () =>
@@ -146,7 +145,7 @@ const FIXTURES: Record<string, Fixture> = {
 				...binary.import(),
 				Data: { values: "f32[] == 10" },
 			}),
-		cfg: { layoutType: "std430" },
+		cfg: { layout: "std430" },
 	},
 	rich_string_bounded: {
 		scope: () =>

@@ -22,9 +22,7 @@
 		"test": "bun test"
 	},
 	"peerDependencies": {
-		"arkregex": "^0.0.8",
-		"arktype": "2.2.3",
-		"@ark/schema": "0.56.2"
+		"arktype": "3.0.11"
 	},
 	"devDependencies": {
 		"typescript": "^7.0.2"

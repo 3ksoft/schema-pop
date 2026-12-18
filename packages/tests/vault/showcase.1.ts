@@ -134,5 +134,5 @@ export const $ = type.module({
 		drift: "f64",
 	},
 
-	Telemetry: "BatteryInfo | SampleBatch | PinnedRegisters | Heartbeat",
+	Telemetry: "BatteryInfo | SampleBatch | ControlRegister | Heartbeat",
 });

@@ -1,4 +1,4 @@
-import { regex } from "arkregex";
+import { regex } from "arktype/regex";
 import type { Module, Type } from "arktype";
 import { scope, type } from "arktype";
 import type { ArkMeta } from "./meta";

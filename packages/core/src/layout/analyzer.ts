@@ -286,8 +286,8 @@ export class SchemaAnalyzer {
 	private assertField(field: unknown): Field {
 		const valid = Field.and(ArkMeta)(field);
 		if (valid instanceof type.errors) {
-			for (const e of valid) {
-				this.error(e.message);
+			for (const line of valid.summary.split("\n")) {
+				this.error(line);
 			}
 			return { kind: "unit" };
 		}

@@ -2,6 +2,25 @@
 
 `schema-pop` is a schema-first development framework using TypeScript as the **single source of truth** for cross-language binary data synchronization. The pipeline is intentionally small and stateless.
 
+## ArkType 3 and linked packages
+
+Use one physical installation of ArkType for the binary vocabulary, the scope
+and the analyzer. With two copies even at 3.0.11, [ArkType #1827](https://github.com/arktypeio/arktype/issues/1827)
+can turn a `u32` into an unknown-input morph, losing its binary metadata.
+In linked projects, import `scope` and `type` from the same package as `binary`.
+
+```ts
+import { binary, scope } from "@schema-pop/schema"
+import { fromModule } from "@schema-pop/core"
+
+const schema = scope({ ...binary.import(), Header: { length: "u32" } })
+const ctx = fromModule(schema.export())
+```
+
+`fromModule` rejects a module whose exported roots belong to another
+installation. It cannot recover metadata already lost when mixing foreign
+types inside a local scope.
+
 ## Core components
 
 1. **Schema definition (ArkType)** — high-level data modeling using standard TypeScript syntax. Constraints (numeric ranges, string literals, generics like `Binary<>` / `Bit<>` / `Obsolete<>`) describe both the logical type and binary metadata.

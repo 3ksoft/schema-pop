@@ -38,7 +38,7 @@ export const ArkMeta = type({
 
 export type ArkMeta = typeof ArkMeta.infer;
 
-declare global {
+declare module "arktype" {
 	interface ArkEnv {
 		meta(): ArkMeta
 	}

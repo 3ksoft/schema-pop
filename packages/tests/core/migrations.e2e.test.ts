@@ -24,10 +24,10 @@ function perVersionFile(plan: LayoutPlan): string {
 	const types = ts({});
 	const codec = tsCodec({ importPath: "" });
 	return (
-		types.getFileHeader() +
+		(types.getFileHeader?.() ?? "") +
 		types.generate(plan) +
 		"\n" +
-		codec.getFileHeader() +
+		(codec.getFileHeader?.() ?? "") +
 		codec.generate(plan)
 	);
 }

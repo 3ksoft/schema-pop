@@ -113,7 +113,7 @@ describe.skipIf(!HAS_DOCKER)("schema-pop publish (verdaccio)", () => {
 			// `bun publish` rewrites workspace:* deps to real semver in the
 			// tarball; --access public ensures scoped packages are installable.
 			const pub =
-				await $`bun publish --registry ${REGISTRY} --access public --no-git-checks`
+				await $`bun publish --registry ${REGISTRY} --access public`
 					.cwd(pkgPath)
 					.env(publishEnv)
 					.nothrow()

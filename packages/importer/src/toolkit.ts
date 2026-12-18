@@ -1,5 +1,21 @@
 import { type } from "arktype";
-import { PopType, PopFunction } from "@schema-pop/schema";
+import { binary, PopType, PopFunction } from "@schema-pop/schema";
+
+// Read bounds from the vocabulary as well as storage metadata. ArkType keeps
+// numeric constraints on the intersection, outside the configured metadata.
+const BINARY_METADATA = new Map<string, Record<string, unknown>>([
+	["boolean", { size: 1, align: 1 }],
+	["bool", { size: 1, align: 1 }],
+]);
+for (const [name, node] of Object.entries(binary.export())) {
+	const root = node.internal;
+	const meta: Record<string, unknown> = { ...node.meta };
+	if (root.is("intersection")) {
+		if (root.inner.min) meta.min = root.inner.min.rule;
+		if (root.inner.max) meta.max = root.inner.max.rule;
+	}
+	BINARY_METADATA.set(name, meta);
+}
 
 const WalkItem = PopType.or(PopFunction);
 export const WalkResult = type({
@@ -138,8 +154,8 @@ export abstract class BaseImporter {
 
 		const valid = WalkItem(field);
 		if (valid instanceof type.errors) {
-			for (const e of Object.values(valid.entries)) {
-				this.error(`Invalid type for '${fallbackLabel}': ${e.message}`);
+			for (const line of valid.summary.split("\n")) {
+				this.error(`Invalid type for '${fallbackLabel}': ${line}`);
 			}
 			return {
 				type: "any",
@@ -186,11 +202,10 @@ export abstract class BaseImporter {
 
 		if (
 			(cloned.type === "number" || cloned.type === "boolean") &&
-			typeof cloned.binaryType === "string" &&
-			BINARY_METADATA[cloned.binaryType]
+			typeof cloned.binaryType === "string"
 		) {
-			const meta = BINARY_METADATA[cloned.binaryType]!;
-			for (const [k, v] of Object.entries(meta)) {
+			const meta = BINARY_METADATA.get(cloned.binaryType);
+			for (const [k, v] of Object.entries(meta ?? {})) {
 				if (cloned[k] === undefined || cloned[k] === null) {
 					cloned[k] = v;
 				}

@@ -4,10 +4,9 @@
   "wordSize": "64",
   "autoSort": false,
   "autoPack": false,
-  "layout": "aligned",
+  "layout": "std430",
   "mode": "binary",
   "version": "1.0.0",
-  "layoutType": "std430",
   "types": [
     {
       "kind": "struct",
