@@ -25,6 +25,121 @@ const ANY = PopType.assert({
 	description: "Could not resolve type",
 });
 
+type Aliases = Record<string, unknown>;
+
+/**
+ * A raw user definition together with the aliases of the scope it was written in.
+ * ArkType 3 canonicalizes the parsed nodes (alphabetical props, merged union
+ * branches), so declaration order and variant names are only recoverable from
+ * what the user wrote. Spreads (`"...": "Base"`) and names inside the definition
+ * resolve against `aliases`, which differ from the root scope's for types
+ * brought in from another scope (`...$materials.export()`).
+ */
+type RawDef = { def: unknown; aliases: Aliases | undefined };
+
+const MAX_RAW_DEPTH = 16;
+
+// ArkType Types are callable, so they are functions, not objects.
+function isArkType(
+	value: unknown,
+): value is { internal: unknown; $?: { aliases?: Aliases } } {
+	return typeof value === "function" && "internal" in value;
+}
+
+function lookupAlias(aliases: Aliases | undefined, name: string): unknown {
+	if (!aliases) return undefined;
+	return aliases[name] ?? aliases[`#${name}`];
+}
+
+// A Type taken from another scope keeps that scope on `.$`; its raw definition
+// is there under the same alias name.
+function resolveRawDef(
+	raw: RawDef | undefined,
+	name: string | undefined,
+	depth = 0,
+): RawDef | undefined {
+	if (!raw || depth > MAX_RAW_DEPTH) return undefined;
+	if (!isArkType(raw.def)) return raw;
+	if (!name) return undefined;
+	const aliases = raw.def.$?.aliases;
+	const own = lookupAlias(aliases, name);
+	if (own === undefined || own === raw.def) return undefined;
+	return resolveRawDef({ def: own, aliases }, name, depth + 1);
+}
+
+function isPlainDef(def: unknown): def is Record<string, unknown> {
+	return (
+		!!def &&
+		typeof def === "object" &&
+		!Array.isArray(def) &&
+		!(def instanceof RegExp)
+	);
+}
+
+// The object's fields in declaration order, each with its own raw definition.
+// A spread (`"...": "Base"`) contributes the base's fields at the spread's
+// position; a key the object declares itself overrides the inherited one.
+function declaredFields(
+	raw: RawDef | undefined,
+	depth = 0,
+): Map<string, RawDef> | null {
+	if (!raw || !isPlainDef(raw.def) || depth > MAX_RAW_DEPTH) return null;
+	const fields = new Map<string, RawDef>();
+	for (const [key, value] of Object.entries(raw.def)) {
+		if (key === "...") {
+			const base = spreadBase(value, raw.aliases, depth);
+			const inherited = declaredFields(base, depth + 1);
+			if (inherited) {
+				for (const [k, v] of inherited) if (!fields.has(k)) fields.set(k, v);
+			}
+			continue;
+		}
+		const trimmed = key.endsWith("?") ? key.slice(0, -1) : key;
+		fields.set(trimmed, { def: value, aliases: raw.aliases });
+	}
+	return fields;
+}
+
+function spreadBase(
+	value: unknown,
+	aliases: Aliases | undefined,
+	depth: number,
+): RawDef | undefined {
+	if (typeof value === "string") {
+		const name = value.trim();
+		const def = lookupAlias(aliases, name);
+		if (def === undefined) return undefined;
+		return resolveRawDef({ def, aliases }, name, depth + 1);
+	}
+	if (isPlainDef(value)) return { def: value, aliases };
+	return undefined;
+}
+
+const IDENTIFIER = /^#?[A-Za-z_$][\w$]*$/;
+
+// The names of a union written as `A | B | C` where every branch is a named
+// object type of the module. ArkType merges branches that differ only in a
+// literal (`{ kind: 'a', ... } | { kind: 'b', ... }` → `{ kind: 'a' | 'b', ... }`)
+// and sorts the rest, losing both the variants and their order; the names
+// recover both. Returns null for anything else (literals, keywords, arrays,
+// nested unions), which then goes through ArkType's own branches.
+function namedUnionVariants(
+	raw: RawDef | undefined,
+	ctx: ExtractionContext,
+): string[] | null {
+	if (!raw || typeof raw.def !== "string") return null;
+	const names = raw.def.split("|").map((p) => p.trim());
+	if (names.length < 2) return null;
+	for (const name of names) {
+		if (!IDENTIFIER.test(name)) return null;
+		const exported = (ctx.module as Record<string, any>)[name];
+		const internal = exported?.internal;
+		if (!(internal instanceof BaseRoot) || ctx.map.get(internal) !== name) return null;
+		if (internal.is("union")) return null;
+	}
+	return names;
+}
+
 function assertPopType(field: unknown, ctx: ExtractionContext): PopType {
 	const valid = PopType(field);
 	if (valid instanceof type.errors) {
@@ -79,8 +194,11 @@ export function fromModule(
 		// on the scope as `scope.aliases[name]` and is reachable from any
 		// exported type via `.$`. We thread that raw def through extraction
 		// so we can re-derive the original ordering at every nesting level.
-		const rawDef = (exType as { $?: { aliases?: Record<string, unknown> } })
-			.$?.aliases?.[name];
+		const aliases = (exType as { $?: { aliases?: Aliases } }).$?.aliases;
+		const rawDef = resolveRawDef(
+			{ def: lookupAlias(aliases, name), aliases },
+			name,
+		);
 		ctx.schema.types[name] = extractBaseRoot(
 			name,
 			exType.internal,
@@ -111,7 +229,7 @@ function extractBaseRoot(
 	label: string,
 	root: BaseRoot,
 	ctx: ExtractionContext,
-	rawDef?: unknown,
+	rawDef?: RawDef,
 ): PopType & ArkMeta {
 	if (!root.kind) return ANY;
 	const linkedName = ctx.map.get(root);
@@ -204,40 +322,22 @@ function extractObject(
 	node: IntersectionNode,
 	structure: StructureNode,
 	ctx: ExtractionContext,
-	rawDef?: unknown,
+	rawDef?: RawDef,
 ): PopType & ArkMeta {
 	const props = structure?.byKey;
 	if (props) {
 		const fields: Record<string, PopType> = {};
 
-		// ArkType's `byKey` is alphabetized. The raw user definition
-		// (when it's a plain object literal) preserves declaration order in
-		// its own `Object.keys`. Use those keys as the iteration order so the
+		// ArkType's `byKey` is alphabetized. The raw user definition keeps
+		// declaration order, spreads included (`declaredFields`), so the
 		// resulting `fields` dict — and thus every downstream layout/exporter —
-		// follows what the user actually wrote. Drop the schema-pop spread
-		// key `"..."` because arktype has already inlined those props.
-		const rawDefObj =
-			rawDef &&
-				typeof rawDef === "object" &&
-				!Array.isArray(rawDef) &&
-				!(rawDef instanceof RegExp)
-				? (rawDef as Record<string, unknown>)
-				: null;
+		// follows what the user actually wrote. Props the raw definition does
+		// not account for are appended in arktype's canonical order.
+		const declared = declaredFields(rawDef);
 		const propKeys = (() => {
-			if (!rawDefObj) return Object.keys(props);
-			const seen = new Set<string>();
-			const ordered: string[] = [];
-			for (const k of Object.keys(rawDefObj)) {
-				if (k === "...") continue;
-				const trimmed = k.endsWith("?") ? k.slice(0, -1) : k;
-				if (trimmed in props && !seen.has(trimmed)) {
-					ordered.push(trimmed);
-					seen.add(trimmed);
-				}
-			}
-			// Spread-inlined props live in `byKey` but not in the raw
-			// object's own keys — append them in arktype's canonical order
-			// after the explicitly declared ones.
+			if (!declared) return Object.keys(props);
+			const ordered = [...declared.keys()].filter((k) => k in props);
+			const seen = new Set(ordered);
 			for (const k of Object.keys(props)) {
 				if (!seen.has(k)) ordered.push(k);
 			}
@@ -265,12 +365,9 @@ function extractObject(
 			const required = exType?.kind === "required" || hasDefault;
 			const value = exType?.inner.value;
 			if (value) {
-				// Pick the child rawDef by raw-key (which may carry a `?` suffix
-				// for optional props) so nested objects also keep declaration
-				// order at every level.
-				const childRawDef = rawDefObj
-					? (rawDefObj[key] ?? rawDefObj[`${key}?`])
-					: undefined;
+				// The child's own raw definition (inherited ones included) so
+				// nested objects also keep declaration order at every level.
+				const childRawDef = declared?.get(key);
 				const extracted = extractBaseRoot(
 					key,
 					value as BaseRoot,
@@ -385,7 +482,7 @@ function extractUnion(
 	name: string,
 	node: UnionNode,
 	ctx: ExtractionContext,
-	rawDef?: unknown,
+	rawDef?: RawDef,
 ): PopType {
 	const branches = node.branches;
 	const isBool =
@@ -404,8 +501,8 @@ function extractUnion(
 		// recover the declaration order before assigning indices.
 		type BranchT = (typeof branches)[number];
 		let orderedBranches: readonly BranchT[] = branches;
-		if (typeof rawDef === "string") {
-			const orderedNames = parseStringUnionOrder(rawDef);
+		if (typeof rawDef?.def === "string") {
+			const orderedNames = parseStringUnionOrder(rawDef.def);
 			if (orderedNames) {
 				const byKey = new Map<string, BranchT>();
 				for (const b of branches) {
@@ -453,11 +550,18 @@ function extractUnion(
 		);
 	}
 
+	// A union of named types (`"A | B | C"`): one variant per name, in the
+	// declared order, even where ArkType merged or reordered the branches.
+	const named = namedUnionVariants(rawDef, ctx);
+	const variantRoots: BaseRoot[] = named
+		? named.map((n) => (ctx.module as Record<string, any>)[n].internal)
+		: (branches as readonly BaseRoot[]).slice();
+
 	const variants: PopType[] = [];
 	let i = 1;
-	for (const branch of branches) {
+	for (const root of variantRoots) {
 		const variantName = name ? `${name}Variant${i}` : `Variant${i}`;
-		variants.push(extractBaseRoot(variantName, branch as BaseRoot, ctx));
+		variants.push(extractBaseRoot(variantName, root, ctx));
 		i++;
 	}
 
