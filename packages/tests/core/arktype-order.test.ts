@@ -71,6 +71,29 @@ describe("fromModule: declared variants and field order", () => {
 		expect(fields.pool!.item!.target).toBe("Buffer");
 	});
 
+	it("links an exported Type without a definition of its own to the alias that declares it", () => {
+		// sandblaster's surgical module: a buffer's type under a synthetic key,
+		// next to the scope alias it was resolved from (same node in ArkType 3).
+		const $ = scope({
+			...binary.import(),
+			TargetTri: { c: "u32", a: "u32", b: "u32" },
+			Holder: { tri: "TargetTri" },
+		});
+		const exported = $.export();
+		const module = {
+			_buffer_1: $.type("TargetTri"),
+			TargetTri: exported.TargetTri,
+			Holder: exported.Holder,
+		};
+		const ctx = fromModule(module as never);
+		expect(ctx.errors).toEqual([]);
+		expect(ctx.schema.types._buffer_1).toMatchObject({ type: "link", target: "TargetTri" });
+		expect(fieldsOf(ctx.schema.types.TargetTri)).toEqual(["c", "a", "b"]);
+		const tri = (ctx.schema.types.Holder as { fields: Record<string, { target?: string }> })
+			.fields.tri!;
+		expect(tri.target).toBe("TargetTri");
+	});
+
 	it("names a struct by its definition and tags variants that are its aliases by kind", () => {
 		const $ = scope({
 			...binary.import(),

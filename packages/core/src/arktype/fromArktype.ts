@@ -121,12 +121,30 @@ const IDENTIFIER = /^#?[A-Za-z_$][\w$]*$/;
  * Every exported name of each parsed node. ArkType 3 shares one node between
  * structurally equal aliases (`GPUBuffer` and `GPUDevice` both `type("object")`),
  * so a node alone does not say which alias a reference meant: the name written
- * in the raw definition does. `ctx.map` keeps the first name of each node.
+ * in the raw definition does. Names that declare the type come first, and
+ * `ctx.map` keeps the first name of each node.
  */
 const nodeNames = new WeakMap<ExtractionContext, Map<unknown, string[]>>();
 
+/**
+ * Names whose raw definition declares the type itself, as opposed to an entry
+ * that only holds a Type made elsewhere (sandblaster exports a buffer's type as
+ * `_buffer_1` next to the `TargetTri` it was resolved from) or names another
+ * alias (`WsOtaProgress: "OtaProgress"`).
+ */
+const declaringNames = new WeakMap<ExtractionContext, Set<string>>();
+
 function namesOf(ctx: ExtractionContext, node: unknown): string[] {
 	return nodeNames.get(ctx)?.get(node) ?? [];
+}
+
+function declares(ctx: ExtractionContext, name: string | undefined): boolean {
+	return !!name && !!declaringNames.get(ctx)?.has(name);
+}
+
+function rawDefOf(exType: unknown, name: string): RawDef | undefined {
+	const aliases = (exType as { $?: { aliases?: Aliases } }).$?.aliases;
+	return resolveRawDef({ def: lookupAlias(aliases, name), aliases }, name);
 }
 
 // The alias a raw definition names directly (`"GPUBuffer"`), if any.
@@ -200,6 +218,17 @@ export function fromModule(
 	const isDataType = (exType: any): boolean =>
 		exType != null && exType.kind !== undefined;
 
+	// ArkType canonicalizes object properties and union branches into
+	// alphabetical order, which destroys the field-declaration order
+	// the user wrote in `scope({...})`. The raw definition is preserved
+	// on the scope as `scope.aliases[name]` and is reachable from any
+	// exported type via `.$`. We thread that raw def through extraction
+	// so we can re-derive the original ordering at every nesting level.
+	const rawDefs = new Map<string, RawDef | undefined>();
+	const names = new Map<unknown, string[]>();
+	const declaring = new Set<string>();
+	nodeNames.set(ctx, names);
+	declaringNames.set(ctx, declaring);
 	for (const [name, exType] of Object.entries(module)) {
 		if (!isDataType(exType)) continue;
 		// ArkType #1827: mixing installations silently turns imported binary
@@ -209,30 +238,27 @@ export function fromModule(
 				`Cannot extract "${name}" from another copy of ArkType. Import scope, type and binary from @schema-pop/schema and resolve arktype to one installation.`,
 			);
 		}
-		if (!ctx.map.has(exType.internal)) ctx.map.set(exType.internal, name);
-		const names = nodeNames.get(ctx) ?? new Map<unknown, string[]>();
-		nodeNames.set(ctx, names);
+		const rawDef = rawDefOf(exType, name);
+		rawDefs.set(name, rawDef);
+		if (rawDef?.def !== undefined && !referencedName(rawDef)) declaring.add(name);
 		names.set(exType.internal, [...(names.get(exType.internal) ?? []), name]);
+	}
+	for (const [node, list] of names) {
+		const ordered = [
+			...list.filter((n) => declaring.has(n)),
+			...list.filter((n) => !declaring.has(n)),
+		];
+		names.set(node, ordered);
+		ctx.map.set(node, ordered[0]!);
 	}
 
 	for (const [name, exType] of Object.entries(module)) {
 		if (!isDataType(exType)) continue;
-		// ArkType canonicalizes object properties and union branches into
-		// alphabetical order, which destroys the field-declaration order
-		// the user wrote in `scope({...})`. The raw definition is preserved
-		// on the scope as `scope.aliases[name]` and is reachable from any
-		// exported type via `.$`. We thread that raw def through extraction
-		// so we can re-derive the original ordering at every nesting level.
-		const aliases = (exType as { $?: { aliases?: Aliases } }).$?.aliases;
-		const rawDef = resolveRawDef(
-			{ def: lookupAlias(aliases, name), aliases },
-			name,
-		);
 		ctx.schema.types[name] = extractBaseRoot(
 			name,
 			exType.internal,
 			ctx,
-			rawDef,
+			rawDefs.get(name),
 		);
 	}
 
@@ -264,15 +290,19 @@ function extractBaseRoot(
 	// Aliases that share this node: the one the definition names wins. A
 	// definition naming something outside the module (`"f32"` while only an
 	// anonymous `f32` buffer root is exported) and an alias being extracted
-	// itself are not links to a structural twin.
+	// itself are not links to a structural twin, unless that alias has no
+	// definition of its own (a Type made elsewhere) and a twin declares the node.
 	const names = namesOf(ctx, root);
 	const referenced = referencedName(rawDef);
-	const linkedName =
-		referenced && names.includes(referenced)
+	const linkedName = referenced
+		? names.includes(referenced)
 			? referenced
-			: referenced || names.includes(label)
-				? undefined
-				: names[0];
+			: undefined
+		: !names.includes(label)
+			? names[0]
+			: !declares(ctx, label) && declares(ctx, names[0])
+				? names[0]
+				: undefined;
 
 	// ArkType preserves named references by reusing the exported type's internal
 	// node object inside fields/union branches. Keep that identity as a link
