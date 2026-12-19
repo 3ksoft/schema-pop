@@ -955,7 +955,14 @@ export class SchemaAnalyzer {
 				let discriminantValue: string | undefined;
 				let symbol: string | undefined;
 				if (branch.type === "link") {
-					const targetDef: any = this.schema.types[branch.target];
+					// A variant may name an alias of the struct (`WsSetUsbConfig: "UsbConfig"`):
+					// read the discriminant from the struct at the end of the link chain.
+					let targetDef: any = this.schema.types[branch.target];
+					const seen = new Set<string>([branch.target]);
+					while (targetDef?.type === "link" && !seen.has(targetDef.target)) {
+						seen.add(targetDef.target);
+						targetDef = this.schema.types[targetDef.target];
+					}
 					const kindField: any = targetDef?.fields?.[disc];
 					if (kindField?.type === "symbol" && kindField.value != null) {
 						discriminantValue = String(kindField.value);

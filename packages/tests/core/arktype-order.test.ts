@@ -1,6 +1,7 @@
 import { describe, it, expect } from "bun:test";
 import { binary, scope, type } from "@schema-pop/schema";
 import { fromModule } from "../../core/src/arktype";
+import { SchemaAnalyzer } from "../../core/src";
 
 // ArkType 3 canonicalizes what it parses: object props come out alphabetical and
 // union branches that differ only in a literal are merged into one. fromModule
@@ -68,6 +69,34 @@ describe("fromModule: declared variants and field order", () => {
 		expect(fields.device!.target).toBe("Device");
 		expect(fields.buffer!.target).toBe("Buffer");
 		expect(fields.pool!.item!.target).toBe("Buffer");
+	});
+
+	it("names a struct by its definition and tags variants that are its aliases by kind", () => {
+		const $ = scope({
+			...binary.import(),
+			UsbConfig: { kind: "'usbConfig'", port: "u8", enabled: "boolean" },
+			WifiConfig: { kind: "'wifiConfig'", ssid: "string<=8", channel: "u8" },
+			SetUsb: "UsbConfig",
+			SetWifi: "WifiConfig",
+			SetCommand: "SetUsb | SetWifi",
+		});
+		const ctx = fromModule($.export() as never);
+		expect(ctx.errors).toEqual([]);
+		expect((ctx.schema.types.UsbConfig as { type: string }).type).toBe("object");
+		expect(ctx.schema.types.SetUsb).toMatchObject({ type: "link", target: "UsbConfig" });
+		expect(fieldsOf(ctx.schema.types.WifiConfig)).toEqual(["kind", "ssid", "channel"]);
+
+		const { plan } = new SchemaAnalyzer().analyze(ctx.schema, {
+			version: "1.0",
+			mode: "binary",
+		});
+		const union = plan.types.find((t) => t.name === "SetCommand") as {
+			variants: { name: string; discriminantValue?: string }[];
+		};
+		expect(union.variants.map((v) => [v.name, v.discriminantValue])).toEqual([
+			["UsbConfig", "usbConfig"],
+			["WifiConfig", "wifiConfig"],
+		]);
 	});
 
 	it("keeps declaration order of a type brought in from another scope", () => {
