@@ -1,5 +1,5 @@
 import { describe, it, expect } from "bun:test";
-import { binary, scope } from "@schema-pop/schema";
+import { binary, scope, type } from "@schema-pop/schema";
 import { fromModule } from "../../core/src/arktype";
 
 // ArkType 3 canonicalizes what it parses: object props come out alphabetical and
@@ -47,6 +47,27 @@ describe("fromModule: declared variants and field order", () => {
 			"leaf",
 			"beta",
 		]);
+	});
+
+	it("tells apart aliases that share one node, by the name a definition uses", () => {
+		// ArkType 3 gives structurally equal aliases the same node.
+		const Buffer = type("object").as<{ buffer: true }>();
+		const Device = type("object").as<{ device: true }>();
+		const $ = scope({
+			...binary.import(),
+			Buffer,
+			Device,
+			Slot: { device: "Device", buffer: "Buffer", pool: "Buffer[] == 2" },
+		});
+		const ctx = fromModule($.export() as never);
+		expect((ctx.schema.types.Buffer as { type: string }).type).not.toBe("link");
+		expect((ctx.schema.types.Device as { type: string }).type).not.toBe("link");
+		const fields = (ctx.schema.types.Slot as {
+			fields: Record<string, { target?: string; item?: { target?: string } }>;
+		}).fields;
+		expect(fields.device!.target).toBe("Device");
+		expect(fields.buffer!.target).toBe("Buffer");
+		expect(fields.pool!.item!.target).toBe("Buffer");
 	});
 
 	it("keeps declaration order of a type brought in from another scope", () => {

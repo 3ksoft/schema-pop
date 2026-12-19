@@ -117,6 +117,32 @@ function spreadBase(
 
 const IDENTIFIER = /^#?[A-Za-z_$][\w$]*$/;
 
+/**
+ * Every exported name of each parsed node. ArkType 3 shares one node between
+ * structurally equal aliases (`GPUBuffer` and `GPUDevice` both `type("object")`),
+ * so a node alone does not say which alias a reference meant: the name written
+ * in the raw definition does. `ctx.map` keeps the first name of each node.
+ */
+const nodeNames = new WeakMap<ExtractionContext, Map<unknown, string[]>>();
+
+function namesOf(ctx: ExtractionContext, node: unknown): string[] {
+	return nodeNames.get(ctx)?.get(node) ?? [];
+}
+
+// The alias a raw definition names directly (`"GPUBuffer"`), if any.
+function referencedName(raw: RawDef | undefined): string | undefined {
+	if (typeof raw?.def !== "string") return undefined;
+	const name = raw.def.trim();
+	return IDENTIFIER.test(name) ? name : undefined;
+}
+
+// The element alias of an array written as `"Name[]"` or `"Name[] == N"`.
+function arrayItemRawDef(raw: RawDef | undefined): RawDef | undefined {
+	if (typeof raw?.def !== "string") return undefined;
+	const m = raw.def.trim().match(/^(#?[A-Za-z_$][\w$]*)\[\](\s*==\s*\d+)?$/);
+	return m ? { def: m[1], aliases: raw.aliases } : undefined;
+}
+
 // The names of a union written as `A | B | C` where every branch is a named
 // object type of the module. ArkType merges branches that differ only in a
 // literal (`{ kind: 'a', ... } | { kind: 'b', ... }` → `{ kind: 'a' | 'b', ... }`)
@@ -134,7 +160,7 @@ function namedUnionVariants(
 		if (!IDENTIFIER.test(name)) return null;
 		const exported = (ctx.module as Record<string, any>)[name];
 		const internal = exported?.internal;
-		if (!(internal instanceof BaseRoot) || ctx.map.get(internal) !== name) return null;
+		if (!(internal instanceof BaseRoot) || !namesOf(ctx, internal).includes(name)) return null;
 		if (internal.is("union")) return null;
 	}
 	return names;
@@ -183,7 +209,10 @@ export function fromModule(
 				`Cannot extract "${name}" from another copy of ArkType. Import scope, type and binary from @schema-pop/schema and resolve arktype to one installation.`,
 			);
 		}
-		ctx.map.set(exType.internal, name);
+		if (!ctx.map.has(exType.internal)) ctx.map.set(exType.internal, name);
+		const names = nodeNames.get(ctx) ?? new Map<unknown, string[]>();
+		nodeNames.set(ctx, names);
+		names.set(exType.internal, [...(names.get(exType.internal) ?? []), name]);
 	}
 
 	for (const [name, exType] of Object.entries(module)) {
@@ -232,7 +261,18 @@ function extractBaseRoot(
 	rawDef?: RawDef,
 ): PopType & ArkMeta {
 	if (!root.kind) return ANY;
-	const linkedName = ctx.map.get(root);
+	// Aliases that share this node: the one the definition names wins. A
+	// definition naming something outside the module (`"f32"` while only an
+	// anonymous `f32` buffer root is exported) and an alias being extracted
+	// itself are not links to a structural twin.
+	const names = namesOf(ctx, root);
+	const referenced = referencedName(rawDef);
+	const linkedName =
+		referenced && names.includes(referenced)
+			? referenced
+			: referenced || names.includes(label)
+				? undefined
+				: names[0];
 
 	// ArkType preserves named references by reusing the exported type's internal
 	// node object inside fields/union branches. Keep that identity as a link
@@ -266,7 +306,7 @@ function extractBaseRoot(
 	else if (root.is("intersection")) {
 		// popType = extractIntersection(label, root, ctx);
 		if (root.structure?.sequence) {
-			popType = extractSequence(root, root.structure, ctx);
+			popType = extractSequence(root, root.structure, ctx, rawDef);
 		} else if (root.structure?.props) {
 			popType = extractObject(root, root.structure, ctx, rawDef);
 		} else {
@@ -301,6 +341,7 @@ function extractSequence(
 	node: IntersectionNode,
 	structure: StructureNode,
 	ctx: ExtractionContext,
+	rawDef?: RawDef,
 ): PopType {
 	if (structure?.sequence) {
 		const elementNode = structure.sequence.inner.variadic;
@@ -309,7 +350,12 @@ function extractSequence(
 				{
 					type: "array",
 					...getConstraints(node),
-					item: extractBaseRoot("Item", elementNode as BaseRoot, ctx),
+					item: extractBaseRoot(
+						"Item",
+						elementNode as BaseRoot,
+						ctx,
+						arrayItemRawDef(rawDef),
+					),
 				},
 				ctx,
 			);
@@ -561,7 +607,8 @@ function extractUnion(
 	let i = 1;
 	for (const root of variantRoots) {
 		const variantName = name ? `${name}Variant${i}` : `Variant${i}`;
-		variants.push(extractBaseRoot(variantName, root, ctx));
+		const variantRaw = named ? { def: named[i - 1], aliases: rawDef?.aliases } : undefined;
+		variants.push(extractBaseRoot(variantName, root, ctx, variantRaw));
 		i++;
 	}
 
