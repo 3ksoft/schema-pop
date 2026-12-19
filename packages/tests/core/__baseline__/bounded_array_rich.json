@@ -35,7 +35,8 @@
               "paddedSize": 4
             },
             "maxLength": 10,
-            "bitSize": 320
+            "bitSize": 320,
+            "stride": 4
           },
           "offset": 0,
           "bitOffset": 0,

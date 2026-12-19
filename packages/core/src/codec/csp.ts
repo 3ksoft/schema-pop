@@ -142,7 +142,7 @@ export function createInterpretedCodec(
                     return new Uint8Array(view.buffer, view.byteOffset + off + 4, len);
                 }
 
-                const step = getItemStep(f.item);
+                const step = f.stride ?? getItemStep(f.item);
                 const len = f.exactLength !== undefined ? f.exactLength : view.getUint32(off, isLE);
                 const start = f.exactLength !== undefined ? off : off + 4;
 
@@ -215,7 +215,7 @@ export function createInterpretedCodec(
                     return;
                 }
 
-                const step = getItemStep(f.item);
+                const step = f.stride ?? getItemStep(f.item);
                 if (f.exactLength !== undefined) {
                     for (let i = 0; i < f.exactLength; i++) {
                         writeField(f.item, val[i], view, off + i * step);
@@ -294,7 +294,7 @@ export function createInterpretedCodec(
                     view.setUint8(off + itemOffset + idxExpr, val);
                     return;
                 }
-                const step = getItemStep(f.item);
+                const step = f.stride ?? getItemStep(f.item);
                 const itemOff = off + (f.exactLength !== undefined ? 0 : 4) + idxExpr * step;
                 if (f.item.kind === "primitive") {
                     patchField(f.item, path, pathIdx + 1, val, view, itemOff);
@@ -393,7 +393,11 @@ export function createInterpretedCodec(
                                 (sf: any) => sf.offset === f.offset
                             );
                             let word = 0;
-                            const size = f.size || 1;
+                            // Fields of one group can report different unit widths
+                            // (autoPack: a `boolean` keeps a 1-byte unit, a `u16`
+                            // next to it a 4-byte one). Write the widest, or the
+                            // high fields get cut off.
+                            const size = Math.max(...sameBytes.map((sf: any) => sf.size || 1));
                             for (const bf of sameBytes) {
                                 const mask = Math.pow(2, (bf as any).bitSize) - 1;
                                 const primName = (bf.type as any).name;

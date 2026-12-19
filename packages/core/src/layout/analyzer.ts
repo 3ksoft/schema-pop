@@ -573,8 +573,13 @@ export class SchemaAnalyzer {
 			// metadata is applied below as the final override.
 			if (this.config.layout === "std140") {
 				align = Math.max(align, 16);
-				stride = Math.ceil(stride / 16) * 16;
+				// Arrays with explicit size metadata are vectors (`vec3f` is
+				// `f32[] == 3`, size 12): their components stay packed.
+				if (layoutMeta.size === undefined) stride = Math.ceil(stride / 16) * 16;
 			}
+			// Record the stride on the field so codecs and exporters step by the
+			// same value the layout was computed with (std140 rounds it to 16).
+			(field as { stride?: number }).stride = stride;
 
 			const structuralSize = (isFixed ? 0 : 4) + max * stride;
 			const size = layoutMeta.size ?? structuralSize;

@@ -72,6 +72,9 @@ export const $layout = scope({
 		"exactLength?": "number",
 		// Lower bound on the item count; no effect on layout (schema-level exporters).
 		"minLength?": "number",
+		// Byte distance between consecutive items, set by the analyzer. Usually the
+		// item's paddedSize; std140 rounds it up to 16. Codecs must step by this.
+		"stride?": "number",
 	},
 
 	StringField: {

@@ -247,7 +247,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 								return `new Uint8Array(view.buffer, view.byteOffset + ${off}, ${f.exactLength})`;
 							return `((o) => { const l = view.getUint32(o, ${isLE}); return new Uint8Array(view.buffer, view.byteOffset + o + 4, l); })(${off})`;
 						}
-						const step = getItemStep(f.item);
+						const step = f.stride ?? getItemStep(f.item);
 						// For tiny fixed arrays of primitives, the array literal form
 						// `[a, b, c]` JITs best. For larger arrays, or arrays of
 						// non-primitive items (struct refs, inline structs), prefer the
@@ -347,7 +347,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 								return `{ const __src = ${val} instanceof Uint8Array ? ${val} : new Uint8Array(${val} as any); new Uint8Array(view.buffer, view.byteOffset + ${off}, ${f.exactLength}).fill(0); new Uint8Array(view.buffer, view.byteOffset + ${off}, ${f.exactLength}).set(__src.subarray(0, ${f.exactLength})); }`;
 							return `{ const __src = ${val} instanceof Uint8Array ? ${val} : new Uint8Array(${val} as any); view.setUint32(${off}, __src.length, ${isLE}); new Uint8Array(view.buffer, view.byteOffset + ${off} + 4, __src.length).set(__src); }`;
 						}
-						const step = getItemStep(f.item);
+						const step = f.stride ?? getItemStep(f.item);
 						const itemIsTiny = f.item.kind === "primitive";
 						if (
 							f.exactLength !== undefined &&
@@ -459,7 +459,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 							return `${serializeWholeArrayCode}{ const idx = path[${idxExpr}] as number; view.setUint8(${off} + ${itemOffset}idx, ${val}); }`;
 						}
 
-						const step = getItemStep(f.item);
+						const step = f.stride ?? getItemStep(f.item);
 						const nextPathIdxExpr = isTopLevelArray ? `${pathIdx} + 1` : `${pathIdx} + 2`;
 
 						if (f.item.kind === "primitive") {
@@ -588,7 +588,7 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 					const emitHoist = (f: any, indent: string): string => {
 						const ft: any = f.type;
 						const n = ft.exactLength as number;
-						const step = getItemStep(ft.item);
+						const step = ft.stride ?? getItemStep(ft.item);
 						const a = hoistLocal(f);
 						const cursor = `_off_${fieldName(f.name)}`;
 						inlineNextRef = true;
@@ -623,7 +623,9 @@ export function tsCodec(config: TsCodecConfig): ExporterPlugin<TsCodecConfig, st
 							const sameBytes = t.fields.filter(
 								(sf) => sf.offset === f.offset && isPackedField(sf),
 							);
-							const size = f.size || 1;
+							// Widest unit of the group: autoPack gives a `boolean` a
+							// 1-byte unit and a `u16` in the same word a 4-byte one.
+							const size = Math.max(...sameBytes.map((sf: any) => sf.size || 1));
 							const wMethod = size === 4 ? `setUint32` : size === 2 ? `setUint16` : `setUint8`;
 							const isLeParam = size > 1 ? `, ${isLE}` : ``;
 							let stmt = `let _b${f.offset} = 0;`;

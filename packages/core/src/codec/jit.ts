@@ -99,7 +99,7 @@ export function createRuntimeCodec(
                         return `new Uint8Array(view.buffer, view.byteOffset + ${off}, ${f.exactLength})`;
                     return `((o) => { const l = view.getUint32(o, ${isLE}); return new Uint8Array(view.buffer, view.byteOffset + o + 4, l); })(${off})`;
                 }
-                const step = getItemStep(f.item);
+                const step = f.stride ?? getItemStep(f.item);
                 const itemIsTiny = f.item.kind === "primitive";
                 if (f.exactLength !== undefined && f.exactLength <= 16 && itemIsTiny) {
                     const items = Array.from({ length: f.exactLength }, (_, i) =>
@@ -153,7 +153,7 @@ export function createRuntimeCodec(
                         return `{ const __src = ${val} instanceof Uint8Array ? ${val} : new Uint8Array(${val}); new Uint8Array(view.buffer, view.byteOffset + ${off}, ${f.exactLength}).fill(0); new Uint8Array(view.buffer, view.byteOffset + ${off}, ${f.exactLength}).set(__src.subarray(0, ${f.exactLength})); }`;
                     return `{ const __src = ${val} instanceof Uint8Array ? ${val} : new Uint8Array(${val}); view.setUint32(${off}, __src.length, ${isLE}); new Uint8Array(view.buffer, view.byteOffset + ${off} + 4, __src.length).set(__src); }`;
                 }
-                const step = getItemStep(f.item);
+                const step = f.stride ?? getItemStep(f.item);
                 const itemIsTiny = f.item.kind === "primitive";
                 if (f.exactLength !== undefined && f.exactLength <= 16 && itemIsTiny) {
                     const writes = Array.from({ length: f.exactLength }, (_, i) => genWrite(f.item, `${val}[${i}]`, `${off} + (${i} * ${step})`, visited));
@@ -235,7 +235,9 @@ export function createRuntimeCodec(
                     if (handledBitBytes.has(f.offset)) continue;
                     handledBitBytes.add(f.offset);
                     const sameBytes = t.fields.filter((sf) => sf.offset === f.offset);
-                    const size = f.size || 1;
+                    // Widest unit of the group: autoPack gives a `boolean` a 1-byte
+                    // unit and a `u16` in the same word a 4-byte one.
+                    const size = Math.max(...sameBytes.map((sf: any) => sf.size || 1));
                     const wMethod = size === 4 ? `setUint32` : size === 2 ? `setUint16` : `setUint8`;
                     const isLeParam = size > 1 ? `, ${isLE}` : ``;
                     let stmt = `let _b${f.offset} = 0;`;
