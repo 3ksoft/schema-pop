@@ -1,0 +1,8 @@
+config_version=5
+
+[application]
+config/name="schema-pop C# GPU smoke test"
+run/main_scene="res://Smoke.tscn"
+
+[dotnet]
+project/assembly_name="Smoke"

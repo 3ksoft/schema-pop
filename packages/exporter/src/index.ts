@@ -13,6 +13,7 @@ export * from "./exporterTools";
 // Eksport pojedynczych funkcji generujących z podkatalogów
 import { c, type CConfig } from "./exporters/c";
 import { cpp, type CppConfig } from "./exporters/cpp";
+import { csharp, type CSharpConfig } from "./exporters/csharp";
 import { rust, type RustConfig } from "./exporters/rust";
 import { ts, type TsConfig } from "./exporters/ts";
 import { tsCodec, type TsCodecConfig } from "./exporters/tsCodec";
@@ -27,6 +28,7 @@ import { rustSerde, type RustSerdeConfig } from "./exporters";
 
 export { c, type CConfig };
 export { cpp, type CppConfig };
+export { csharp, type CSharpConfig };
 export { rust, type RustConfig };
 export { rustSerde, type RustSerdeConfig };
 export { ts, type TsConfig };
@@ -70,6 +72,7 @@ export const zigHarnessExporter = harnessPlugin("zig:harness", (plans) =>
 export type ExporterConfigMap = {
 	c: CConfig;
 	cpp: CppConfig;
+	csharp: CSharpConfig;
 	rust: RustConfig;
 	"rust:serde": RustSerdeConfig;
 	ts: TsConfig;
@@ -95,6 +98,7 @@ const FACTORIES: {
 } = {
 	c,
 	cpp,
+	csharp,
 	rust,
 	"rust:serde": rustSerde,
 	ts,

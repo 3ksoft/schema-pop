@@ -4,6 +4,7 @@ import { type, type LayoutPlan } from "@schema-pop/schema";
 export const EXPORTER_REGISTRY = {
 	c: "core",
 	cpp: "core",
+	csharp: "core",
 	rust: "core",
 	"rust:serde": "core",
 	ts: "core",

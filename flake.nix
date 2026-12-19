@@ -24,7 +24,14 @@
             # std.io writers); pin a matching zig so the ABI harness compiles
             # reproducibly instead of chasing zig-nightly std churn.
             zig_0_14
+            # csharp exporter: packages/tests/csharp builds the generated
+            # .g.cs and the round-trip harness with it.
+            dotnet-sdk_8
           ];
+          env = {
+            DOTNET_CLI_TELEMETRY_OPTOUT = "1";
+            DOTNET_NOLOGO = "1";
+          };
         };
       });
     };

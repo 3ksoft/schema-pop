@@ -2,6 +2,7 @@ export * from "../exporterTools";
 export * from "./c";
 export * from "./jsonSchema";
 export * from "./cpp";
+export * from "./csharp";
 export * from "./rust";
 export * from "./rustSerde";
 export * from "./ts";
